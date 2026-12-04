@@ -1,0 +1,46 @@
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+== Q1 (pageviews_pq)
++--------------------------------+---------+------+
+|judul                           |kunjungan|mobile|
++--------------------------------+---------+------+
+|halaman_utama                   |34648    |8037  |
+|xnxx                            |19889    |19636 |
+|bhutan                          |4394     |4343  |
+|nurfaizi_suwandi                |4043     |3874  |
+|rbtv_yogyakarta                 |3125     |3052  |
+|sugiono_politikus               |2904     |2686  |
+|kematian_silva_nur_intania_putri|2823     |2490  |
+|amran_sulaiman                  |2591     |2388  |
+|ahmad_doli_kurnia               |2453     |2369  |
+|hong_kong                       |2196     |2169  |
++--------------------------------+---------+------+
+only showing top 10 rows
+== Q2 (pageviews_pq)
++---------+-------+------+-------------+
+|periode  |desktop|mobile|persen_mobile|
++---------+-------+------+-------------+
+|Malam    |78804  |415088|84.0         |
+|Pagi     |71067  |241888|77.3         |
+|Siang    |67798  |221406|76.6         |
+|Sore     |38658  |174682|81.9         |
+|Dini hari|26162  |127917|83.0         |
++---------+-------+------+-------------+
+
+== Q3 partisi (pageviews_part)
++------+---------+
+|baris |kunjungan|
++------+---------+
+|517750|1071087  |
++------+---------+
+
+== Q3 non-partisi (pageviews_pq)
++------+---------+
+|baris |kunjungan|
++------+---------+
+|517750|1071087  |
++------+---------+
+

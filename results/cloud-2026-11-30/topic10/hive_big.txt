@@ -1,0 +1,6 @@
+Data: big | Hive (Beeline, Tez)
+Q1 agregasi      pageviews_txt_big       2.20    2.08    2.11 | median    2.11 detik
+Q1 agregasi      pageviews_pq_big        1.56    1.34    1.47 | median    1.47 detik
+Q2 join          pageviews_pq_big        1.61    1.65    1.68 | median    1.65 detik
+Q3 partisi       pageviews_part_big      0.47    0.57    0.47 | median    0.47 detik
+Q3 non-partisi   pageviews_pq_big        0.58    0.58    0.53 | median    0.58 detik

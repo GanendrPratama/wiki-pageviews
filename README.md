@@ -10,6 +10,13 @@ column family `pv` (`desktop`, `mobile`, `total`), 5,717,607 rows for the full w
 
 Hive vs Spark SQL on the same data, with step-by-step instructions, results and screenshots: see [`topic10/`](topic10/README.md).
 
+## Cloud demo and real-time layer
+
+A full rerun in the cloud on 30 Nov 2026 (latest 24 hours, HBase, Hive vs Spark SQL, plus a live edit stream
+through Spark Structured Streaming into HBase): see the report in [English](docs/cloud-demo-report.md)
+or [Bahasa Indonesia](docs/cloud-demo-report.id.md). Raw results are in
+[`results/cloud-2026-11-30/`](results/cloud-2026-11-30/), the dashboard in [`dashboard/wiki-pulse.html`](dashboard/wiki-pulse.html).
+
 ## Recreate it
 
 Needs Debian/Ubuntu (x86_64 or aarch64), sudo, ~4 GB RAM, ~3 GB disk.
@@ -44,3 +51,10 @@ for example `INSTALL_DIR=$HOME/apps ./setup.sh`.
 | `scripts/load_pageviews.sh` | Bulk load with ImportTsv and completebulkload |
 | `scripts/queries.hbase` | Example queries |
 | `outputs/` | Logs and query output from the original Pi run |
+| `scripts/fetch_latest.sh` | Download every hour from a start hour up to the newest published dump |
+| `realtime/collector.py` | Read the Wikimedia EventStreams `recentchange` feed into 10-second JSON files |
+| `realtime/stream_job.py` | Spark Structured Streaming: per-minute counts to Parquet, Indonesian edits to HBase `wiki_edits_rt` |
+| `topic10/chain_cloud.sh` | Run the whole Hive vs Spark benchmark for one date (`TGL`) |
+| `docs/` | Cloud demo report (English and Indonesian) |
+| `results/cloud-2026-11-30/` | Logs and results from the cloud run |
+| `dashboard/wiki-pulse.html` | Snapshot dashboard of the captured live stream |

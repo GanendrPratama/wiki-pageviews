@@ -1,0 +1,799 @@
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.24.3.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.24.3.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.2.1)
+Driver: Hive JDBC (version 4.2.1)
+Transaction isolation: TRANSACTION_REPEATABLE_READ
+INFO  : Compiling command(queryId=hive_20261130100012_849efefe-15d8-4a95-82bc-2c979eb2e3cf): CREATE DATABASE IF NOT EXISTS wiki
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100012_849efefe-15d8-4a95-82bc-2c979eb2e3cf); Time taken: 0.094 seconds
+INFO  : Executing command(queryId=hive_20261130100012_849efefe-15d8-4a95-82bc-2c979eb2e3cf): CREATE DATABASE IF NOT EXISTS wiki
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100012_849efefe-15d8-4a95-82bc-2c979eb2e3cf); Time taken: 0.098 seconds
+No rows affected (0.266 seconds)
+INFO  : Compiling command(queryId=hive_20261130100012_dbe14bae-fa73-4f60-a057-fbe5bfac4820): USE wiki
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100012_dbe14bae-fa73-4f60-a057-fbe5bfac4820); Time taken: 0.005 seconds
+INFO  : Executing command(queryId=hive_20261130100012_dbe14bae-fa73-4f60-a057-fbe5bfac4820): USE wiki
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100012_dbe14bae-fa73-4f60-a057-fbe5bfac4820); Time taken: 0.007 seconds
+No rows affected (0.022 seconds)
+INFO  : Compiling command(queryId=hive_20261130100012_7a313e49-e97c-412d-aaa6-18698570674b): DROP TABLE IF EXISTS pageviews_txt
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100012_7a313e49-e97c-412d-aaa6-18698570674b); Time taken: 0.006 seconds
+INFO  : Executing command(queryId=hive_20261130100012_7a313e49-e97c-412d-aaa6-18698570674b): DROP TABLE IF EXISTS pageviews_txt
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100012_7a313e49-e97c-412d-aaa6-18698570674b); Time taken: 0.017 seconds
+No rows affected (0.032 seconds)
+INFO  : Compiling command(queryId=hive_20261130100012_aa2beb9e-1f2d-4eab-9a2c-1f89e657a27a): CREATE TABLE pageviews_txt (
+  judul STRING, waktu TIMESTAMP, desktop BIGINT, mobile BIGINT, total BIGINT, tgl STRING)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100012_aa2beb9e-1f2d-4eab-9a2c-1f89e657a27a); Time taken: 0.014 seconds
+INFO  : Executing command(queryId=hive_20261130100012_aa2beb9e-1f2d-4eab-9a2c-1f89e657a27a): CREATE TABLE pageviews_txt (
+  judul STRING, waktu TIMESTAMP, desktop BIGINT, mobile BIGINT, total BIGINT, tgl STRING)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100012_aa2beb9e-1f2d-4eab-9a2c-1f89e657a27a); Time taken: 0.158 seconds
+No rows affected (0.185 seconds)
+INFO  : Compiling command(queryId=hive_20261130100012_ad4175b7-1dbc-49b4-80d7-7c7f1db66e12): LOAD DATA LOCAL INPATH '/data/pageviews.csv' INTO TABLE pageviews_txt
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100012_ad4175b7-1dbc-49b4-80d7-7c7f1db66e12); Time taken: 0.092 seconds
+INFO  : Executing command(queryId=hive_20261130100012_ad4175b7-1dbc-49b4-80d7-7c7f1db66e12): LOAD DATA LOCAL INPATH '/data/pageviews.csv' INTO TABLE pageviews_txt
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table wiki.pageviews_txt from file:/data/pageviews.csv
+INFO  : Time taken to move files:	 0 ms
+INFO  : Starting task [Stage-1:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table wiki.pageviews_txt stats: [numFiles=1, numRows=0, totalSize=39811345, rawDataSize=0, numFilesErasureCoded=0]
+INFO  : StatsTask took 47
+INFO  : Completed executing command(queryId=hive_20261130100012_ad4175b7-1dbc-49b4-80d7-7c7f1db66e12); Time taken: 0.224 seconds
+No rows affected (0.326 seconds)
+INFO  : Compiling command(queryId=hive_20261130100013_c20da648-b4b8-433c-bc05-5ba3bed7ccd6): SELECT COUNT(*) FROM pageviews_txt
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:_c0, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100013_c20da648-b4b8-433c-bc05-5ba3bed7ccd6); Time taken: 0.268 seconds
+INFO  : Executing command(queryId=hive_20261130100013_c20da648-b4b8-433c-bc05-5ba3bed7ccd6): SELECT COUNT(*) FROM pageviews_txt
+INFO  : Query ID = hive_20261130100013_c20da648-b4b8-433c-bc05-5ba3bed7ccd6
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261130100013_c20da648-b4b8-433c-bc05-5ba3bed7ccd6
+INFO  : Tez session hasn't been created yet. Opening session
+INFO  : Dag name: SELECT COUNT(*) FROM pageviews_txt (Stage-1)
+INFO  : HS2 Host: [90c58972aaf8], Query ID: [hive_20261130100013_c20da648-b4b8-433c-bc05-5ba3bed7ccd6], Dag ID: [dag_1796032813847_0001_1], DAG App ID: [application_1796032813847_0001], DAG App address: [90c58972aaf8]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1796032813847_0001)
+
+[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1            container       RUNNING      1          0        1        0       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 00/02  [>>--------------------------] 0%    ELAPSED TIME: 0.86 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[8A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 02/02  [==========================>>] 100%  ELAPSED TIME: 1.22 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+INFO  : Status: DAG finished successfully in 1.18 seconds
+INFO  : DAG ID: dag_1796032813847_0001_1
+INFO  : 
+INFO  : Query Execution Summary
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : OPERATION                            DURATION
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : Compile Query                           0.27s
+INFO  : Prepare Plan                            0.96s
+INFO  : Get Query Coordinator (AM)              0.01s
+INFO  : Submit Plan                             0.18s
+INFO  : Start DAG                               0.06s
+INFO  : Run DAG                                 1.18s
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : 
+INFO  : Task Execution Summary
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :   VERTICES      DURATION(ms)   CPU_TIME(ms)    GC_TIME(ms)   INPUT_RECORDS   OUTPUT_RECORDS
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :      Map 1            506.00              0              0         719,591                1
+INFO  :  Reducer 2              0.00              0              0               1                0
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : FileSystem Counters Summary
+INFO  : 
+INFO  : Scheme: FILE
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :   VERTICES      BYTES_READ      READ_OPS     LARGE_READ_OPS      BYTES_WRITTEN     WRITE_OPS
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :      Map 1              0B             0                  0                 0B             0
+INFO  :  Reducer 2              0B             0                  0                 0B             0
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : 
+INFO  : org.apache.tez.common.counters.DAGCounter:
+INFO  :    NUM_SUCCEEDED_TASKS: 2
+INFO  :    TOTAL_LAUNCHED_TASKS: 2
+INFO  :    DURATION_SUCCEEDED_TASKS_MILLIS: 493
+INFO  :    OTHER_LOCAL_TASKS: 1
+INFO  :    AM_CPU_MILLISECONDS: 2330
+INFO  :    WALL_CLOCK_MILLIS: 493
+INFO  :    AM_GC_TIME_MILLIS: 27
+INFO  :    INITIAL_HELD_CONTAINERS: 0
+INFO  :    TOTAL_CONTAINERS_USED: 2
+INFO  :    TOTAL_CONTAINER_LAUNCH_COUNT: 2
+INFO  :    TOTAL_CONTAINER_RELEASE_COUNT: 2
+INFO  :    NODE_USED_COUNT: 1
+INFO  :    NODE_TOTAL_COUNT: 1
+INFO  : org.apache.tez.common.counters.TaskCounter:
+INFO  :    SPILLED_RECORDS: 0
+INFO  :    NUM_SHUFFLED_INPUTS: 0
+INFO  :    NUM_FAILED_SHUFFLE_INPUTS: 0
+INFO  :    INPUT_RECORDS_PROCESSED: 719592
+INFO  :    INPUT_SPLIT_LENGTH_BYTES: 39811345
+INFO  :    OUTPUT_RECORDS: 1
+INFO  :    APPROXIMATE_INPUT_RECORDS: 1
+INFO  :    OUTPUT_LARGE_RECORDS: 0
+INFO  :    OUTPUT_BYTES: 6
+INFO  :    OUTPUT_BYTES_WITH_OVERHEAD: 14
+INFO  :    OUTPUT_BYTES_PHYSICAL: 42
+INFO  :    ADDITIONAL_SPILLS_BYTES_WRITTEN: 0
+INFO  :    ADDITIONAL_SPILLS_BYTES_READ: 0
+INFO  :    ADDITIONAL_SPILL_COUNT: 0
+INFO  :    SHUFFLE_BYTES: 0
+INFO  :    SHUFFLE_BYTES_DECOMPRESSED: 0
+INFO  :    SHUFFLE_BYTES_TO_MEM: 0
+INFO  :    SHUFFLE_BYTES_TO_DISK: 0
+INFO  :    SHUFFLE_BYTES_DISK_DIRECT: 0
+INFO  :    SHUFFLE_PHASE_TIME: 15
+INFO  :    FIRST_EVENT_RECEIVED: 15
+INFO  :    LAST_EVENT_RECEIVED: 15
+INFO  :    DATA_BYTES_VIA_EVENT: 18
+INFO  : HIVE:
+INFO  :    CREATED_FILES: 1
+INFO  :    DESERIALIZE_ERRORS: 0
+INFO  :    RECORDS_IN_Map_1: 719591
+INFO  :    RECORDS_OUT_0: 1
+INFO  :    RECORDS_OUT_INTERMEDIATE_Map_1: 1
+INFO  :    RECORDS_OUT_INTERMEDIATE_Reducer_2: 0
+INFO  :    RECORDS_OUT_OPERATOR_FS_11: 1
+INFO  :    RECORDS_OUT_OPERATOR_GBY_10: 1
+INFO  :    RECORDS_OUT_OPERATOR_GBY_8: 1
+INFO  :    RECORDS_OUT_OPERATOR_MAP_0: 0
+INFO  :    RECORDS_OUT_OPERATOR_RS_9: 1
+INFO  :    RECORDS_OUT_OPERATOR_SEL_7: 719591
+INFO  :    RECORDS_OUT_OPERATOR_TS_0: 719591
+INFO  : org.apache.hadoop.hive.ql.exec.tez.HiveInputCounters:
+INFO  :    GROUPED_INPUT_SPLITS_Map_1: 1
+INFO  :    INPUT_DIRECTORIES_Map_1: 1
+INFO  :    INPUT_FILES_Map_1: 1
+INFO  :    RAW_INPUT_SPLITS_Map_1: 1
+INFO  : Completed executing command(queryId=hive_20261130100013_c20da648-b4b8-433c-bc05-5ba3bed7ccd6); Time taken: 2.409 seconds
++---------+
+|   _c0   |
++---------+
+| 719591  |
++---------+
+1 row selected (2.726 seconds)
+INFO  : Compiling command(queryId=hive_20261130100015_0878a060-bd53-4f2e-809e-deb1f907496c): DROP TABLE IF EXISTS pageviews_pq
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100015_0878a060-bd53-4f2e-809e-deb1f907496c); Time taken: 0.049 seconds
+INFO  : Executing command(queryId=hive_20261130100015_0878a060-bd53-4f2e-809e-deb1f907496c): DROP TABLE IF EXISTS pageviews_pq
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100015_0878a060-bd53-4f2e-809e-deb1f907496c); Time taken: 0.005 seconds
+No rows affected (0.065 seconds)
+INFO  : Compiling command(queryId=hive_20261130100015_a326a812-8d15-4871-bb02-ea214cade862): CREATE TABLE pageviews_pq STORED AS PARQUET AS SELECT * FROM pageviews_txt
+INFO  : No Stats for wiki@pageviews_txt, Columns: total, desktop, waktu, mobile, tgl, judul
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:pageviews_txt.judul, type:string, comment:null), FieldSchema(name:pageviews_txt.waktu, type:timestamp, comment:null), FieldSchema(name:pageviews_txt.desktop, type:bigint, comment:null), FieldSchema(name:pageviews_txt.mobile, type:bigint, comment:null), FieldSchema(name:pageviews_txt.total, type:bigint, comment:null), FieldSchema(name:pageviews_txt.tgl, type:string, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100015_a326a812-8d15-4871-bb02-ea214cade862); Time taken: 0.249 seconds
+INFO  : Executing command(queryId=hive_20261130100015_a326a812-8d15-4871-bb02-ea214cade862): CREATE TABLE pageviews_pq STORED AS PARQUET AS SELECT * FROM pageviews_txt
+INFO  : Query ID = hive_20261130100015_a326a812-8d15-4871-bb02-ea214cade862
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261130100015_a326a812-8d15-4871-bb02-ea214cade862
+INFO  : Session is already open
+INFO  : Dag name: CREATE TABLE pageview......ROM pageviews_txt (Stage-1)
+INFO  : HS2 Host: [90c58972aaf8], Query ID: [hive_20261130100015_a326a812-8d15-4871-bb02-ea214cade862], Dag ID: [dag_1796032813847_0001_2], DAG App ID: [application_1796032813847_0001], DAG App address: [90c58972aaf8]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1796032813847_0001)
+
+[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1            container       RUNNING      1          0        1        0       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 00/02  [>>--------------------------] 0%    ELAPSED TIME: 1.45 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[8A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1            container       RUNNING      1          0        1        0       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 00/02  [>>--------------------------] 0%    ELAPSED TIME: 1.96 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[8A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1            container       RUNNING      1          0        1        0       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 00/02  [>>--------------------------] 0%    ELAPSED TIME: 2.46 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[8A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1            container       RUNNING      1          0        1        0       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 00/02  [>>--------------------------] 0%    ELAPSED TIME: 2.96 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[8A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 02/02  [==========================>>] 100%  ELAPSED TIME: 3.47 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[8A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 02/02  [==========================>>] 100%  ELAPSED TIME: 3.55 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+INFO  : Status: DAG finished successfully in 3.38 seconds
+INFO  : DAG ID: dag_1796032813847_0001_2
+INFO  : 
+INFO  : Query Execution Summary
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : OPERATION                            DURATION
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : Compile Query                           0.25s
+INFO  : Prepare Plan                            0.04s
+INFO  : Get Query Coordinator (AM)              0.00s
+INFO  : Submit Plan                             0.01s
+INFO  : Start DAG                               0.02s
+INFO  : Run DAG                                 3.38s
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : 
+INFO  : Task Execution Summary
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :   VERTICES      DURATION(ms)   CPU_TIME(ms)    GC_TIME(ms)   INPUT_RECORDS   OUTPUT_RECORDS
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :      Map 1           2873.00              0              0         719,591                1
+INFO  :  Reducer 2              0.00              0              0               1                0
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : FileSystem Counters Summary
+INFO  : 
+INFO  : Scheme: FILE
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :   VERTICES      BYTES_READ      READ_OPS     LARGE_READ_OPS      BYTES_WRITTEN     WRITE_OPS
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :      Map 1              0B             0                  0                 0B             0
+INFO  :  Reducer 2              0B             0                  0                 0B             0
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : 
+INFO  : org.apache.tez.common.counters.DAGCounter:
+INFO  :    NUM_SUCCEEDED_TASKS: 2
+INFO  :    TOTAL_LAUNCHED_TASKS: 2
+INFO  :    DURATION_SUCCEEDED_TASKS_MILLIS: 2977
+INFO  :    OTHER_LOCAL_TASKS: 1
+INFO  :    AM_CPU_MILLISECONDS: 6760
+INFO  :    WALL_CLOCK_MILLIS: 2977
+INFO  :    AM_GC_TIME_MILLIS: 106
+INFO  :    INITIAL_HELD_CONTAINERS: 0
+INFO  :    TOTAL_CONTAINERS_USED: 2
+INFO  :    TOTAL_CONTAINER_LAUNCH_COUNT: 2
+INFO  :    TOTAL_CONTAINER_RELEASE_COUNT: 2
+INFO  :    NODE_USED_COUNT: 1
+INFO  :    NODE_TOTAL_COUNT: 1
+INFO  : org.apache.tez.common.counters.TaskCounter:
+INFO  :    SPILLED_RECORDS: 0
+INFO  :    NUM_SHUFFLED_INPUTS: 1
+INFO  :    NUM_FAILED_SHUFFLE_INPUTS: 0
+INFO  :    INPUT_RECORDS_PROCESSED: 719592
+INFO  :    INPUT_SPLIT_LENGTH_BYTES: 39811345
+INFO  :    OUTPUT_RECORDS: 1
+INFO  :    APPROXIMATE_INPUT_RECORDS: 1
+INFO  :    OUTPUT_LARGE_RECORDS: 0
+INFO  :    OUTPUT_BYTES: 2690
+INFO  :    OUTPUT_BYTES_WITH_OVERHEAD: 2700
+INFO  :    OUTPUT_BYTES_PHYSICAL: 2728
+INFO  :    ADDITIONAL_SPILLS_BYTES_WRITTEN: 2704
+INFO  :    ADDITIONAL_SPILLS_BYTES_READ: 0
+INFO  :    ADDITIONAL_SPILL_COUNT: 0
+INFO  :    SHUFFLE_BYTES: 2704
+INFO  :    SHUFFLE_BYTES_DECOMPRESSED: 2700
+INFO  :    SHUFFLE_BYTES_TO_MEM: 0
+INFO  :    SHUFFLE_BYTES_TO_DISK: 0
+INFO  :    SHUFFLE_BYTES_DISK_DIRECT: 2704
+INFO  :    SHUFFLE_PHASE_TIME: 21
+INFO  :    FIRST_EVENT_RECEIVED: 2
+INFO  :    LAST_EVENT_RECEIVED: 2
+INFO  :    DATA_BYTES_VIA_EVENT: 0
+INFO  : HIVE:
+INFO  :    CREATED_FILES: 2
+INFO  :    DESERIALIZE_ERRORS: 0
+INFO  :    RECORDS_IN_Map_1: 719591
+INFO  :    RECORDS_OUT_0: 1
+INFO  :    RECORDS_OUT_1_wiki.pageviews_pq: 719591
+INFO  :    RECORDS_OUT_INTERMEDIATE_Map_1: 1
+INFO  :    RECORDS_OUT_INTERMEDIATE_Reducer_2: 0
+INFO  :    RECORDS_OUT_OPERATOR_FS_14: 719591
+INFO  :    RECORDS_OUT_OPERATOR_FS_20: 1
+INFO  :    RECORDS_OUT_OPERATOR_GBY_16: 1
+INFO  :    RECORDS_OUT_OPERATOR_GBY_18: 1
+INFO  :    RECORDS_OUT_OPERATOR_MAP_0: 0
+INFO  :    RECORDS_OUT_OPERATOR_RS_17: 1
+INFO  :    RECORDS_OUT_OPERATOR_SEL_13: 719591
+INFO  :    RECORDS_OUT_OPERATOR_SEL_15: 719591
+INFO  :    RECORDS_OUT_OPERATOR_SEL_19: 1
+INFO  :    RECORDS_OUT_OPERATOR_TS_0: 719591
+INFO  :    TOTAL_TABLE_ROWS_WRITTEN: 719591
+INFO  : org.apache.hadoop.hive.ql.exec.tez.HiveInputCounters:
+INFO  :    GROUPED_INPUT_SPLITS_Map_1: 1
+INFO  :    INPUT_DIRECTORIES_Map_1: 1
+INFO  :    INPUT_FILES_Map_1: 1
+INFO  :    RAW_INPUT_SPLITS_Map_1: 1
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Moving data to directory file:/opt/hive/data/warehouse/wiki.db/pageviews_pq from file:/opt/hive/data/warehouse/wiki.db/.hive-staging_hive_2026-11-30_10-00-15_939_2536177575023796132-2/-ext-10002
+INFO  : Time taken to move files:	 1 ms
+INFO  : Starting task [Stage-4:DDL] in serial mode
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table wiki.pageviews_pq stats: [numFiles=1, numRows=719591, totalSize=17266720, rawDataSize=17257416, numFilesErasureCoded=0]
+INFO  : StatsTask took 106
+INFO  : Completed executing command(queryId=hive_20261130100015_a326a812-8d15-4871-bb02-ea214cade862); Time taken: 3.616 seconds
+719,591 rows affected (3.877 seconds)
+INFO  : Compiling command(queryId=hive_20261130100019_62c0ad17-13e2-49e8-9aca-526a468cb0cc): SELECT COUNT(*) FROM pageviews_pq
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:_c0, type:bigint, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100019_62c0ad17-13e2-49e8-9aca-526a468cb0cc); Time taken: 0.047 seconds
+INFO  : Executing command(queryId=hive_20261130100019_62c0ad17-13e2-49e8-9aca-526a468cb0cc): SELECT COUNT(*) FROM pageviews_pq
+INFO  : Query ID = hive_20261130100019_62c0ad17-13e2-49e8-9aca-526a468cb0cc
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261130100019_62c0ad17-13e2-49e8-9aca-526a468cb0cc
+INFO  : Session is already open
+INFO  : Dag name: SELECT COUNT(*) FROM pageviews_pq (Stage-1)
+INFO  : HS2 Host: [90c58972aaf8], Query ID: [hive_20261130100019_62c0ad17-13e2-49e8-9aca-526a468cb0cc], Dag ID: [dag_1796032813847_0001_3], DAG App ID: [application_1796032813847_0001], DAG App address: [90c58972aaf8]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1796032813847_0001)
+
+INFO  : Status: DAG finished successfully in 0.48 seconds
+INFO  : DAG ID: dag_1796032813847_0001_3
+INFO  : 
+INFO  : Query Execution Summary
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : OPERATION                            DURATION
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : Compile Query                           0.05s
+INFO  : Prepare Plan                            0.02s
+INFO  : Get Query Coordinator (AM)              0.00s
+INFO  : Submit Plan                             0.01s
+INFO  : Start DAG                               0.02s
+INFO  : Run DAG                                 0.48s
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : 
+INFO  : Task Execution Summary
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :   VERTICES      DURATION(ms)   CPU_TIME(ms)    GC_TIME(ms)   INPUT_RECORDS   OUTPUT_RECORDS
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :      Map 1              0.00              0              0         719,591                1
+INFO  :  Reducer 2              0.00              0              0               1                0
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : FileSystem Counters Summary
+INFO  : 
+INFO  : Scheme: FILE
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :   VERTICES      BYTES_READ      READ_OPS     LARGE_READ_OPS      BYTES_WRITTEN     WRITE_OPS
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :      Map 1              0B             0                  0                 0B             0
+INFO  :  Reducer 2              0B             0                  0                 0B             0
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : 
+INFO  : org.apache.tez.common.counters.DAGCounter:
+INFO  :    NUM_SUCCEEDED_TASKS: 2
+INFO  :    TOTAL_LAUNCHED_TASKS: 2
+INFO  :    DURATION_SUCCEEDED_TASKS_MILLIS: 107
+INFO  :    OTHER_LOCAL_TASKS: 1
+INFO  :    AM_CPU_MILLISECONDS: 1070
+INFO  :    WALL_CLOCK_MILLIS: 107
+INFO  :    AM_GC_TIME_MILLIS: 18
+INFO  :    INITIAL_HELD_CONTAINERS: 0
+INFO  :    TOTAL_CONTAINERS_USED: 2
+INFO  :    TOTAL_CONTAINER_LAUNCH_COUNT: 2
+INFO  :    TOTAL_CONTAINER_RELEASE_COUNT: 2
+INFO  :    NODE_USED_COUNT: 1
+INFO  :    NODE_TOTAL_COUNT: 1
+INFO  : org.apache.tez.common.counters.TaskCounter:
+INFO  :    SPILLED_RECORDS: 0
+INFO  :    NUM_SHUFFLED_INPUTS: 0
+INFO  :    NUM_FAILED_SHUFFLE_INPUTS: 0
+INFO  :    INPUT_RECORDS_PROCESSED: 704
+INFO  :    INPUT_SPLIT_LENGTH_BYTES: 17266720
+INFO  :    OUTPUT_RECORDS: 1
+INFO  :    APPROXIMATE_INPUT_RECORDS: 1
+INFO  :    OUTPUT_LARGE_RECORDS: 0
+INFO  :    OUTPUT_BYTES: 6
+INFO  :    OUTPUT_BYTES_WITH_OVERHEAD: 14
+INFO  :    OUTPUT_BYTES_PHYSICAL: 42
+INFO  :    ADDITIONAL_SPILLS_BYTES_WRITTEN: 0
+INFO  :    ADDITIONAL_SPILLS_BYTES_READ: 0
+INFO  :    ADDITIONAL_SPILL_COUNT: 0
+INFO  :    SHUFFLE_BYTES: 0
+INFO  :    SHUFFLE_BYTES_DECOMPRESSED: 0
+INFO  :    SHUFFLE_BYTES_TO_MEM: 0
+INFO  :    SHUFFLE_BYTES_TO_DISK: 0
+INFO  :    SHUFFLE_BYTES_DISK_DIRECT: 0
+INFO  :    SHUFFLE_PHASE_TIME: 2
+INFO  :    FIRST_EVENT_RECEIVED: 2
+INFO  :    LAST_EVENT_RECEIVED: 2
+INFO  :    DATA_BYTES_VIA_EVENT: 18
+INFO  : HIVE:
+INFO  :    CREATED_FILES: 1
+INFO  :    DESERIALIZE_ERRORS: 0
+INFO  :    RECORDS_IN_Map_1: 719591
+INFO  :    RECORDS_OUT_0: 1
+INFO  :    RECORDS_OUT_INTERMEDIATE_Map_1: 1
+INFO  :    RECORDS_OUT_INTERMEDIATE_Reducer_2: 0
+INFO  :    RECORDS_OUT_OPERATOR_FS_11: 1
+INFO  :    RECORDS_OUT_OPERATOR_GBY_10: 1
+INFO  :    RECORDS_OUT_OPERATOR_GBY_8: 1
+INFO  :    RECORDS_OUT_OPERATOR_MAP_0: 0
+INFO  :    RECORDS_OUT_OPERATOR_RS_9: 1
+INFO  :    RECORDS_OUT_OPERATOR_SEL_7: 719591
+INFO  :    RECORDS_OUT_OPERATOR_TS_0: 719591
+INFO  : org.apache.hadoop.hive.ql.exec.tez.HiveInputCounters:
+INFO  :    GROUPED_INPUT_SPLITS_Map_1: 1
+INFO  :    INPUT_DIRECTORIES_Map_1: 1
+INFO  :    INPUT_FILES_Map_1: 1
+INFO  :    RAW_INPUT_SPLITS_Map_1: 1
+INFO  : Completed executing command(queryId=hive_20261130100019_62c0ad17-13e2-49e8-9aca-526a468cb0cc); Time taken: 0.54 seconds
++---------+
+|   _c0   |
++---------+
+| 719591  |
++---------+
+1 row selected (0.601 seconds)
+INFO  : Compiling command(queryId=hive_20261130100020_2836b60a-aa7f-43c8-b1c5-165352a47550): DROP TABLE IF EXISTS pageviews_part
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100020_2836b60a-aa7f-43c8-b1c5-165352a47550); Time taken: 0.005 seconds
+INFO  : Executing command(queryId=hive_20261130100020_2836b60a-aa7f-43c8-b1c5-165352a47550): DROP TABLE IF EXISTS pageviews_part
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100020_2836b60a-aa7f-43c8-b1c5-165352a47550); Time taken: 0.004 seconds
+No rows affected (0.016 seconds)
+INFO  : Compiling command(queryId=hive_20261130100020_6f4653c0-7233-4963-abf5-310af3ea1650): CREATE TABLE pageviews_part (
+  judul STRING, waktu TIMESTAMP, desktop BIGINT, mobile BIGINT, total BIGINT)
+PARTITIONED BY (tgl STRING)
+STORED AS PARQUET
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100020_6f4653c0-7233-4963-abf5-310af3ea1650); Time taken: 0.003 seconds
+INFO  : Executing command(queryId=hive_20261130100020_6f4653c0-7233-4963-abf5-310af3ea1650): CREATE TABLE pageviews_part (
+  judul STRING, waktu TIMESTAMP, desktop BIGINT, mobile BIGINT, total BIGINT)
+PARTITIONED BY (tgl STRING)
+STORED AS PARQUET
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100020_6f4653c0-7233-4963-abf5-310af3ea1650); Time taken: 0.021 seconds
+No rows affected (0.03 seconds)
+No rows affected (0.004 seconds)
+INFO  : Compiling command(queryId=hive_20261130100020_fabbe221-119d-4146-ac8e-e42f7df0e28a): INSERT OVERWRITE TABLE pageviews_part PARTITION (tgl)
+  SELECT judul, waktu, desktop, mobile, total, tgl FROM pageviews_txt
+INFO  : No Stats for wiki@pageviews_txt, Columns: total, desktop, waktu, mobile, tgl, judul
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:judul, type:string, comment:null), FieldSchema(name:waktu, type:timestamp, comment:null), FieldSchema(name:desktop, type:bigint, comment:null), FieldSchema(name:mobile, type:bigint, comment:null), FieldSchema(name:total, type:bigint, comment:null), FieldSchema(name:tgl, type:string, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100020_fabbe221-119d-4146-ac8e-e42f7df0e28a); Time taken: 0.12 seconds
+INFO  : Executing command(queryId=hive_20261130100020_fabbe221-119d-4146-ac8e-e42f7df0e28a): INSERT OVERWRITE TABLE pageviews_part PARTITION (tgl)
+  SELECT judul, waktu, desktop, mobile, total, tgl FROM pageviews_txt
+INFO  : Query ID = hive_20261130100020_fabbe221-119d-4146-ac8e-e42f7df0e28a
+INFO  : Total jobs = 1
+INFO  : Launching Job 1 out of 1
+INFO  : Starting task [Stage-1:MAPRED] in serial mode
+INFO  : Subscribed to counters: [] for queryId: hive_20261130100020_fabbe221-119d-4146-ac8e-e42f7df0e28a
+INFO  : Session is already open
+INFO  : Dag name: INSERT OVERWRITE TABL......ROM pageviews_txt (Stage-1)
+INFO  : Modified tez.runtime.io.sort.mb to 50
+INFO  : HS2 Host: [90c58972aaf8], Query ID: [hive_20261130100020_fabbe221-119d-4146-ac8e-e42f7df0e28a], Dag ID: [dag_1796032813847_0001_4], DAG App ID: [application_1796032813847_0001], DAG App address: [90c58972aaf8]
+INFO  : Status: Running (Executing on YARN cluster with App id application_1796032813847_0001)
+
+[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1            container       RUNNING      1          0        1        0       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
+Reducer 3        container        INITED      1          0        0        1       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 00/03  [>>--------------------------] 0%    ELAPSED TIME: 1.43 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[9A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1            container       RUNNING      1          0        1        0       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
+Reducer 3        container        INITED      1          0        0        1       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 00/03  [>>--------------------------] 0%    ELAPSED TIME: 1.93 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[9A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2        container       RUNNING      1          0        1        0       0       0  
+Reducer 3 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 02/03  [=================>>---------] 66%   ELAPSED TIME: 2.44 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[9A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2        container       RUNNING      1          0        1        0       0       0  
+Reducer 3 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 02/03  [=================>>---------] 66%   ELAPSED TIME: 2.94 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[9A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 3 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 03/03  [==========================>>] 100%  ELAPSED TIME: 3.26 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+INFO  : Status: DAG finished successfully in 2.96 seconds
+INFO  : DAG ID: dag_1796032813847_0001_4
+INFO  : 
+INFO  : Query Execution Summary
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : OPERATION                            DURATION
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : Compile Query                           0.12s
+INFO  : Prepare Plan                            0.04s
+INFO  : Get Query Coordinator (AM)              0.00s
+INFO  : Submit Plan                             0.01s
+INFO  : Start DAG                               0.03s
+INFO  : Run DAG                                 2.96s
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : 
+INFO  : Task Execution Summary
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :   VERTICES      DURATION(ms)   CPU_TIME(ms)    GC_TIME(ms)   INPUT_RECORDS   OUTPUT_RECORDS
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :      Map 1           1517.00              0              0         719,591          719,593
+INFO  :  Reducer 2            932.00              0              0         719,593                0
+INFO  :  Reducer 3              0.00              0              0         719,593                0
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : FileSystem Counters Summary
+INFO  : 
+INFO  : Scheme: FILE
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :   VERTICES      BYTES_READ      READ_OPS     LARGE_READ_OPS      BYTES_WRITTEN     WRITE_OPS
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  :      Map 1              0B             0                  0                 0B             0
+INFO  :  Reducer 2              0B             0                  0                 0B             0
+INFO  :  Reducer 3              0B             0                  0                 0B             0
+INFO  : ----------------------------------------------------------------------------------------------
+INFO  : 
+INFO  : org.apache.tez.common.counters.DAGCounter:
+INFO  :    NUM_SUCCEEDED_TASKS: 3
+INFO  :    TOTAL_LAUNCHED_TASKS: 3
+INFO  :    DURATION_SUCCEEDED_TASKS_MILLIS: 2477
+INFO  :    OTHER_LOCAL_TASKS: 1
+INFO  :    AM_CPU_MILLISECONDS: 5830
+INFO  :    WALL_CLOCK_MILLIS: 2477
+INFO  :    AM_GC_TIME_MILLIS: 91
+INFO  :    INITIAL_HELD_CONTAINERS: 0
+INFO  :    TOTAL_CONTAINERS_USED: 3
+INFO  :    TOTAL_CONTAINER_LAUNCH_COUNT: 3
+INFO  :    TOTAL_CONTAINER_RELEASE_COUNT: 3
+INFO  :    NODE_USED_COUNT: 1
+INFO  :    NODE_TOTAL_COUNT: 1
+INFO  : org.apache.tez.common.counters.TaskCounter:
+INFO  :    REDUCE_INPUT_GROUPS: 4
+INFO  :    REDUCE_INPUT_RECORDS: 719593
+INFO  :    COMBINE_INPUT_RECORDS: 0
+INFO  :    SPILLED_RECORDS: 1439186
+INFO  :    NUM_SHUFFLED_INPUTS: 2
+INFO  :    NUM_SKIPPED_INPUTS: 0
+INFO  :    NUM_FAILED_SHUFFLE_INPUTS: 0
+INFO  :    MERGED_MAP_OUTPUTS: 2
+INFO  :    INPUT_RECORDS_PROCESSED: 719591
+INFO  :    INPUT_SPLIT_LENGTH_BYTES: 39811345
+INFO  :    OUTPUT_RECORDS: 719593
+INFO  :    OUTPUT_LARGE_RECORDS: 0
+INFO  :    OUTPUT_BYTES: 28282459
+INFO  :    OUTPUT_BYTES_WITH_OVERHEAD: 19647428
+INFO  :    OUTPUT_BYTES_PHYSICAL: 19647436
+INFO  :    ADDITIONAL_SPILLS_BYTES_WRITTEN: 0
+INFO  :    ADDITIONAL_SPILLS_BYTES_READ: 19647436
+INFO  :    ADDITIONAL_SPILL_COUNT: 0
+INFO  :    SHUFFLE_CHUNK_COUNT: 2
+INFO  :    SHUFFLE_BYTES: 19647436
+INFO  :    SHUFFLE_BYTES_DECOMPRESSED: 19647428
+INFO  :    SHUFFLE_BYTES_TO_MEM: 0
+INFO  :    SHUFFLE_BYTES_TO_DISK: 0
+INFO  :    SHUFFLE_BYTES_DISK_DIRECT: 19647436
+INFO  :    NUM_MEM_TO_DISK_MERGES: 0
+INFO  :    NUM_DISK_TO_DISK_MERGES: 0
+INFO  :    SHUFFLE_PHASE_TIME: 22
+INFO  :    MERGE_PHASE_TIME: 26
+INFO  :    FIRST_EVENT_RECEIVED: 14
+INFO  :    LAST_EVENT_RECEIVED: 14
+INFO  : HIVE:
+INFO  :    CREATED_DYNAMIC_PARTITIONS: 2
+INFO  :    CREATED_FILES: 3
+INFO  :    DESERIALIZE_ERRORS: 0
+INFO  :    RECORDS_IN_Map_1: 719591
+INFO  :    RECORDS_OUT_0: 2
+INFO  :    RECORDS_OUT_1_wiki.pageviews_part: 719591
+INFO  :    RECORDS_OUT_INTERMEDIATE_Map_1: 719593
+INFO  :    RECORDS_OUT_INTERMEDIATE_Reducer_2: 0
+INFO  :    RECORDS_OUT_INTERMEDIATE_Reducer_3: 0
+INFO  :    RECORDS_OUT_OPERATOR_FS_18: 719591
+INFO  :    RECORDS_OUT_OPERATOR_FS_21: 2
+INFO  :    RECORDS_OUT_OPERATOR_GBY_15: 2
+INFO  :    RECORDS_OUT_OPERATOR_GBY_19: 2
+INFO  :    RECORDS_OUT_OPERATOR_MAP_0: 0
+INFO  :    RECORDS_OUT_OPERATOR_RS_13: 719591
+INFO  :    RECORDS_OUT_OPERATOR_RS_16: 2
+INFO  :    RECORDS_OUT_OPERATOR_SEL_12: 719591
+INFO  :    RECORDS_OUT_OPERATOR_SEL_14: 719591
+INFO  :    RECORDS_OUT_OPERATOR_SEL_17: 719591
+INFO  :    RECORDS_OUT_OPERATOR_SEL_20: 2
+INFO  :    RECORDS_OUT_OPERATOR_TS_0: 719591
+INFO  :    TOTAL_TABLE_ROWS_WRITTEN: 719591
+INFO  : Shuffle Errors:
+INFO  :    BAD_ID: 0
+INFO  :    CONNECTION: 0
+INFO  :    IO_ERROR: 0
+INFO  :    WRONG_LENGTH: 0
+INFO  :    WRONG_MAP: 0
+INFO  :    WRONG_REDUCE: 0
+INFO  : org.apache.hadoop.hive.ql.exec.tez.HiveInputCounters:
+INFO  :    GROUPED_INPUT_SPLITS_Map_1: 1
+INFO  :    INPUT_DIRECTORIES_Map_1: 1
+INFO  :    INPUT_FILES_Map_1: 1
+INFO  :    RAW_INPUT_SPLITS_Map_1: 1
+INFO  : Starting task [Stage-2:DEPENDENCY_COLLECTION] in serial mode
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table wiki.pageviews_part partition (tgl=null) from file:/opt/hive/data/warehouse/wiki.db/pageviews_part/.hive-staging_hive_2026-11-30_10-00-20_479_2738277203423205839-2/-ext-10000
+INFO  : 
+
+INFO  : Time taken to load dynamic partitions:	 0.086 seconds
+INFO  : Time taken for adding to write entity:	 0.000 seconds
+INFO  : Time taken to move files:	 0 ms
+INFO  : Starting task [Stage-3:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Partition {tgl=2026-11-29} stats: [numFiles=1, numRows=517750, totalSize=12283502, rawDataSize=12277855, numFilesErasureCoded=0]
+INFO  : Partition {tgl=2026-11-30} stats: [numFiles=1, numRows=201841, totalSize=4871360, rawDataSize=4868355, numFilesErasureCoded=0]
+INFO  : StatsTask took 179
+INFO  : Completed executing command(queryId=hive_20261130100020_fabbe221-119d-4146-ac8e-e42f7df0e28a); Time taken: 3.339 seconds
+719,591 rows affected (3.469 seconds)
+INFO  : Compiling command(queryId=hive_20261130100023_8f491019-d658-48f2-87d8-e48a73d4dca8): SHOW PARTITIONS pageviews_part
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:partition, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100023_8f491019-d658-48f2-87d8-e48a73d4dca8); Time taken: 0.017 seconds
+INFO  : Executing command(queryId=hive_20261130100023_8f491019-d658-48f2-87d8-e48a73d4dca8): SHOW PARTITIONS pageviews_part
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100023_8f491019-d658-48f2-87d8-e48a73d4dca8); Time taken: 0.02 seconds
++-----------------+
+|    partition    |
++-----------------+
+| tgl=2026-11-29  |
+| tgl=2026-11-30  |
++-----------------+
+2 rows selected (0.051 seconds)
+INFO  : Compiling command(queryId=hive_20261130100024_b066aeaf-1feb-4a0b-9ab4-b0eb2f4e22f6): DROP TABLE IF EXISTS jam_ref
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100024_b066aeaf-1feb-4a0b-9ab4-b0eb2f4e22f6); Time taken: 0.004 seconds
+INFO  : Executing command(queryId=hive_20261130100024_b066aeaf-1feb-4a0b-9ab4-b0eb2f4e22f6): DROP TABLE IF EXISTS jam_ref
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100024_b066aeaf-1feb-4a0b-9ab4-b0eb2f4e22f6); Time taken: 0.005 seconds
+No rows affected (0.016 seconds)
+INFO  : Compiling command(queryId=hive_20261130100024_315d51d0-ab69-4fa6-8f90-b38ce459df29): CREATE TABLE jam_ref (jam_utc INT, jam_wib INT, periode STRING)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+STORED AS TEXTFILE TBLPROPERTIES ('skip.header.line.count'='1')
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100024_315d51d0-ab69-4fa6-8f90-b38ce459df29); Time taken: 0.003 seconds
+INFO  : Executing command(queryId=hive_20261130100024_315d51d0-ab69-4fa6-8f90-b38ce459df29): CREATE TABLE jam_ref (jam_utc INT, jam_wib INT, periode STRING)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
+STORED AS TEXTFILE TBLPROPERTIES ('skip.header.line.count'='1')
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100024_315d51d0-ab69-4fa6-8f90-b38ce459df29); Time taken: 0.02 seconds
+No rows affected (0.033 seconds)
+INFO  : Compiling command(queryId=hive_20261130100024_e1ac30ad-91fe-408d-a73d-9d679aa6e8fb): LOAD DATA LOCAL INPATH '/data/jam_ref.csv' INTO TABLE jam_ref
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:null, properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100024_e1ac30ad-91fe-408d-a73d-9d679aa6e8fb); Time taken: 0.011 seconds
+INFO  : Executing command(queryId=hive_20261130100024_e1ac30ad-91fe-408d-a73d-9d679aa6e8fb): LOAD DATA LOCAL INPATH '/data/jam_ref.csv' INTO TABLE jam_ref
+INFO  : Starting task [Stage-0:MOVE] in serial mode
+INFO  : Loading data to table wiki.jam_ref from file:/data/jam_ref.csv
+INFO  : Time taken to move files:	 0 ms
+INFO  : Starting task [Stage-1:STATS] in serial mode
+INFO  : Executing stats task
+INFO  : Table wiki.jam_ref stats: [numFiles=1, numRows=0, totalSize=303, rawDataSize=0, numFilesErasureCoded=0]
+INFO  : StatsTask took 20
+INFO  : Completed executing command(queryId=hive_20261130100024_e1ac30ad-91fe-408d-a73d-9d679aa6e8fb); Time taken: 0.051 seconds
+No rows affected (0.069 seconds)
+INFO  : Compiling command(queryId=hive_20261130100024_eab8ee15-935e-4294-8b40-5a1b743cee16): SELECT * FROM jam_ref
+INFO  : No Stats for wiki@jam_ref, Columns: jam_wib, jam_utc, periode
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:jam_ref.jam_utc, type:int, comment:null), FieldSchema(name:jam_ref.jam_wib, type:int, comment:null), FieldSchema(name:jam_ref.periode, type:string, comment:null)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100024_eab8ee15-935e-4294-8b40-5a1b743cee16); Time taken: 0.087 seconds
+INFO  : Executing command(queryId=hive_20261130100024_eab8ee15-935e-4294-8b40-5a1b743cee16): SELECT * FROM jam_ref
+INFO  : Completed executing command(queryId=hive_20261130100024_eab8ee15-935e-4294-8b40-5a1b743cee16); Time taken: 0.0 seconds
++------------------+------------------+------------------+
+| jam_ref.jam_utc  | jam_ref.jam_wib  | jam_ref.periode  |
++------------------+------------------+------------------+
+| 0                | 7                | Pagi             |
+| 1                | 8                | Pagi             |
+| 2                | 9                | Pagi             |
+| 3                | 10               | Pagi             |
+| 4                | 11               | Siang            |
+| 5                | 12               | Siang            |
+| 6                | 13               | Siang            |
+| 7                | 14               | Siang            |
+| 8                | 15               | Sore             |
+| 9                | 16               | Sore             |
+| 10               | 17               | Sore             |
+| 11               | 18               | Malam            |
+| 12               | 19               | Malam            |
+| 13               | 20               | Malam            |
+| 14               | 21               | Malam            |
+| 15               | 22               | Malam            |
+| 16               | 23               | Malam            |
+| 17               | 0                | Dini hari        |
+| 18               | 1                | Dini hari        |
+| 19               | 2                | Dini hari        |
+| 20               | 3                | Dini hari        |
+| 21               | 4                | Dini hari        |
+| 22               | 5                | Pagi             |
+| 23               | 6                | Pagi             |
++------------------+------------------+------------------+
+24 rows selected (0.107 seconds)
+INFO  : Compiling command(queryId=hive_20261130100024_9c51b351-9dc0-450b-a856-d7517c0aa649): SHOW TABLES
+INFO  : Semantic Analysis Completed (retrial = false)
+INFO  : Created Hive schema: Schema(fieldSchemas:[FieldSchema(name:tab_name, type:string, comment:from deserializer)], properties:null)
+INFO  : Completed compiling command(queryId=hive_20261130100024_9c51b351-9dc0-450b-a856-d7517c0aa649); Time taken: 0.005 seconds
+INFO  : Executing command(queryId=hive_20261130100024_9c51b351-9dc0-450b-a856-d7517c0aa649): SHOW TABLES
+INFO  : Starting task [Stage-0:DDL] in serial mode
+INFO  : Completed executing command(queryId=hive_20261130100024_9c51b351-9dc0-450b-a856-d7517c0aa649); Time taken: 0.047 seconds
+4 rows selected (0.069 seconds)
++-----------------+
+|    tab_name     |
++-----------------+
+| jam_ref         |
+| pageviews_part  |
+| pageviews_pq    |
+| pageviews_txt   |
++-----------------+
+Beeline version 4.2.1 by Apache Hive
+Closing: 0: jdbc:hive2://localhost:10000/

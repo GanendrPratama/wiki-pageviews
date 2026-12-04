@@ -1,0 +1,32 @@
+root@vm:/home/user/wiki-pageviews/topic10$ docker exec hiveserver2 beeline -u jdbc:hive2://localhost:10000/ -e "$(cat sql/show_q2.sql)"
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.2.1)
+No rows affected (0.046 seconds)
+       ROUND(100.0 * SUM(o.mobile) / SUM(o.total), 1) AS persen_mobile
+FROM pageviews_pq o JOIN jam_ref r ON HOUR(o.waktu) = r.jam_utc
+GROUP BY r.periode ORDER BY mobile DESC
+       ROUND(100.0 * SUM(o.mobile) / SUM(o.total), 1) AS persen_mobile
+FROM pageviews_pq o JOIN jam_ref r ON HOUR(o.waktu) = r.jam_utc
+GROUP BY r.periode ORDER BY mobile DESC
+[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 4 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Map 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 3 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 04/04  [==========================>>] 100%  ELAPSED TIME: 1.25 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
++------------+----------+---------+----------------+
+| r.periode  | desktop  | mobile  | persen_mobile  |
++------------+----------+---------+----------------+
+5 rows selected (1.722 seconds)
+| Malam      | 78804    | 415088  | 84.0           |
+| Pagi       | 71067    | 241888  | 77.3           |
+| Siang      | 67798    | 221406  | 76.6           |
+| Sore       | 38658    | 174682  | 81.9           |
+| Dini hari  | 26162    | 127917  | 83.0           |
++------------+----------+---------+----------------+
+Beeline version 4.2.1 by Apache Hive
+Closing: 0: jdbc:hive2://localhost:10000/

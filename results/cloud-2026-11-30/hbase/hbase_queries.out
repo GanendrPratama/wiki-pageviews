@@ -1,0 +1,74 @@
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+hbase:001:0> get 'wiki_pageviews_hourly', 'nurfaizi_suwandi#2026112912'
+COLUMN  CELL
+ pv:desktop timestamp=2026-11-30T09:59:05.541, value=11
+ pv:mobile timestamp=2026-11-30T09:59:05.541, value=284
+ pv:total timestamp=2026-11-30T09:59:05.541, value=295
+1 row(s)
+Took 0.3936 seconds
+hbase:002:0> scan 'wiki_pageviews_hourly', {STARTROW => 'nurfaizi_suwandi#2026112906', STOPROW => 'nurfaizi_suwandi#20261130', COLUMNS => ['pv:total']}
+ROW  COLUMN+CELL
+ nurfaizi_suwandi#2026112906 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=423
+ nurfaizi_suwandi#2026112907 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=455
+ nurfaizi_suwandi#2026112908 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=367
+ nurfaizi_suwandi#2026112909 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=379
+ nurfaizi_suwandi#2026112910 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=380
+ nurfaizi_suwandi#2026112911 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=375
+ nurfaizi_suwandi#2026112912 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=295
+ nurfaizi_suwandi#2026112913 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=283
+ nurfaizi_suwandi#2026112914 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=252
+ nurfaizi_suwandi#2026112915 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=202
+ nurfaizi_suwandi#2026112916 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=103
+ nurfaizi_suwandi#2026112917 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=79
+ nurfaizi_suwandi#2026112918 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=60
+ nurfaizi_suwandi#2026112919 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=55
+ nurfaizi_suwandi#2026112920 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=37
+ nurfaizi_suwandi#2026112921 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=62
+ nurfaizi_suwandi#2026112922 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=105
+ nurfaizi_suwandi#2026112923 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=131
+18 row(s)
+Took 0.0438 seconds
+hbase:003:0> scan 'wiki_pageviews_hourly', {STARTROW => 'nurfaizi_suwandi#2026112906', STOPROW => 'nurfaizi_suwandi#2026113006', COLUMNS => ['pv:total']}
+ROW  COLUMN+CELL
+ nurfaizi_suwandi#2026112906 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=423
+ nurfaizi_suwandi#2026112907 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=455
+ nurfaizi_suwandi#2026112908 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=367
+ nurfaizi_suwandi#2026112909 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=379
+ nurfaizi_suwandi#2026112910 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=380
+ nurfaizi_suwandi#2026112911 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=375
+ nurfaizi_suwandi#2026112912 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=295
+ nurfaizi_suwandi#2026112913 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=283
+ nurfaizi_suwandi#2026112914 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=252
+ nurfaizi_suwandi#2026112915 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=202
+ nurfaizi_suwandi#2026112916 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=103
+ nurfaizi_suwandi#2026112917 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=79
+ nurfaizi_suwandi#2026112918 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=60
+ nurfaizi_suwandi#2026112919 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=55
+ nurfaizi_suwandi#2026112920 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=37
+ nurfaizi_suwandi#2026112921 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=62
+ nurfaizi_suwandi#2026112922 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=105
+ nurfaizi_suwandi#2026112923 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=131
+ nurfaizi_suwandi#2026113000 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=134
+ nurfaizi_suwandi#2026113001 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=153
+ nurfaizi_suwandi#2026113002 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=131
+ nurfaizi_suwandi#2026113003 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=128
+ nurfaizi_suwandi#2026113004 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=128
+ nurfaizi_suwandi#2026113005 column=pv:total, timestamp=2026-11-30T09:59:05.541, value=117
+24 row(s)
+Took 0.0265 seconds
+hbase:004:0> get 'wiki_pageviews_hourly', 'nurfaizi_suwandi#2026112912', {COLUMNS => ['pv:desktop', 'pv:mobile']}
+COLUMN  CELL
+ pv:desktop timestamp=2026-11-30T09:59:05.541, value=11
+ pv:mobile timestamp=2026-11-30T09:59:05.541, value=284
+1 row(s)
+Took 0.0081 seconds
+hbase:005:0> count 'wiki_pageviews_hourly', INTERVAL => 1000000, CACHE => 10000
+719591 row(s)
+Took 2.7634 seconds
+=> 719591
+hbase:006:0> 
+hbase:001:0> 
+
+real	0m7.621s
+user	0m14.034s
+sys	0m0.625s

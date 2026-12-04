@@ -6,3 +6,4 @@ realtime/landing/
 realtime/out/
 realtime/chk/
 topic10/results_rt/
+__pycache__/

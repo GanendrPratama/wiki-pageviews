@@ -1,0 +1,156 @@
+<title>Wiki Pulse Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap">
+<style>
+/* VOICE work
+   IDEA precision instrument reading the Wikipedia pulse
+   PICTURE events-per-minute strip chart of the live feed
+   COLOUR aluminium ground, black ink, orange pointer
+   TYPE Geist
+   LAYOUT finding + figures row, big strip chart, then batch panels in two columns; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#ececee);--soft:light-dark(#55595f,#a3a8b0);--rule:light-dark(#cfd2d6,#33363b);--acc:#ff4f00;--q:light-dark(#9aa0a8,#5d636b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+h2{font-size:20px;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:0;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:20px}
+.figs div{background:var(--card);padding:14px 16px}
+.figs b{display:block;font-size:clamp(26px,3vw,36px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs span{color:var(--soft);font-size:14px}
+.figs .hot b{color:var(--acc)}
+.panel{background:var(--card);border:1px solid var(--rule);padding:18px;margin-top:20px}
+.fig{position:relative;height:300px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Geist,system-ui,sans-serif;fill:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.two .panel{margin-top:0}
+.rows{display:grid;gap:8px;margin-top:12px}
+.r{display:grid;grid-template-columns:minmax(0,12em) 1fr max-content;gap:10px;align-items:center;font-size:14px}
+.r i{display:block;height:14px;background:var(--q)}
+.r.a i{background:var(--acc)}
+.r em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--soft)}
+.r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:8px;animation:p 1.6s ease-in-out infinite}
+@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.scroll{overflow-x:auto}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:4px 10px;border:1px solid var(--rule);background:var(--card)}
+.status.off .dot{background:var(--q);animation:none}
+.feed{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0;font-size:14px}
+.feed li{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule)}
+.feed time{color:var(--soft);font-variant-numeric:tabular-nums}
+.feed a{color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed a:hover{text-decoration:underline}
+.feed em{font-style:normal;font-variant-numeric:tabular-nums}
+.plus{color:#1a8f4c}.minus{color:#c2361b}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule)}th{color:var(--soft);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<div class="band">
+<p class="sub" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="status off" id="status"><span class="dot"></span><span id="stxt">Connecting to the live stream…</span></span><span>Wikimedia EventStreams · recentchange</span></p>
+<h1 id="headline">Wikipedia edits, as they happen</h1>
+<p class="sub" id="lede"></p>
+<div class="figs" id="figs"></div>
+<div class="panel">
+<h2 id="striph">Change events per minute across all wikis</h2>
+<div class="legend"><span><i style="background:var(--acc)"></i>Humans</span><span><i style="background:var(--q)"></i>Bots</span><span>Line: Indonesian Wikipedia (right scale)</span></div>
+<div class="fig" id="strip"></div>
+</div>
+<div class="two" style="margin-top:20px">
+<div class="panel"><h2>Busiest wikis in the window</h2><p class="sub">Events from the live feed</p><div class="rows" id="wikis"></div></div>
+<div class="panel"><h2>Most-edited Indonesian articles</h2><p class="sub" id="idsub">Main namespace edits</p><div class="rows" id="idtop"></div></div>
+</div>
+<div class="panel"><h2>Latest Indonesian Wikipedia edits</h2><p class="sub" id="feedsub">Newest first, straight from the stream</p><ul class="feed" id="feed"></ul>
+</div>
+<div class="panel">
+<h2>Batch layer: latest 24 hours of pageviews</h2>
+<p class="sub">29 Nov 06:00 to 30 Nov 06:00 UTC · Indonesian Wikipedia · 1,463,470 views, 80.7% mobile</p>
+<div class="two" style="margin-top:12px">
+<div><div class="scroll"><table><tr><th>Query</th><th class="n">Hive (s)</th><th class="n">Spark (s)</th><th class="n">Spark faster</th></tr>
+<tr><td>Q1 top 20, CSV</td><td class="n">1.51</td><td class="n">0.62</td><td class="n">2.4×</td></tr>
+<tr><td>Q1 top 20, Parquet</td><td class="n">1.45</td><td class="n">0.40</td><td class="n">3.6×</td></tr>
+<tr><td>Q2 join, Parquet</td><td class="n">1.26</td><td class="n">0.43</td><td class="n">2.9×</td></tr>
+<tr><td>Q3 one day, partitioned</td><td class="n">0.56</td><td class="n">0.08</td><td class="n">7.0×</td></tr>
+<tr><td>Q3 one day, not partitioned</td><td class="n">0.55</td><td class="n">0.09</td><td class="n">6.1×</td></tr></table></div>
+<p class="note">HBase bulk load of 719,591 article-hours: 29.7 s. One article’s 24 hours by prefix scan: 0.03 s.</p></div>
+<div><div class="scroll"><table><tr><th>Most viewed, 29 Nov</th><th class="n">Views</th><th class="n">Mobile</th></tr>
+<tr><td>Halaman Utama (Main Page)</td><td class="n">34,648</td><td class="n">23%</td></tr>
+<tr><td>Bhutan</td><td class="n">4,394</td><td class="n">99%</td></tr>
+<tr><td>Nurfaizi Suwandi</td><td class="n">4,043</td><td class="n">96%</td></tr>
+<tr><td>RBTV Yogyakarta</td><td class="n">3,125</td><td class="n">98%</td></tr>
+<tr><td>Sugiono (politikus)</td><td class="n">2,904</td><td class="n">92%</td></tr></table></div>
+<p class="note">Adult-site titles in the top 20 are left out.</p></div>
+</div>
+</div>
+<p class="note" id="foot"></p>
+</div>
+<script>
+{
+const D={"n": 48561, "mins": [["10:01", 2314, 776, 20], ["10:02", 1183, 524, 16], ["10:03", 2035, 776, 17], ["10:04", 2569, 883, 20], ["10:05", 2196, 829, 16], ["10:06", 1941, 751, 21], ["10:07", 1623, 643, 9], ["10:08", 1769, 795, 8], ["10:09", 2705, 936, 11], ["10:10", 2507, 739, 22], ["10:11", 2148, 636, 17], ["10:12", 2359, 751, 13], ["10:13", 2265, 691, 10], ["10:14", 2608, 661, 11], ["10:15", 2339, 808, 5], ["10:16", 2110, 651, 11], ["10:17", 1932, 757, 14], ["10:18", 1783, 725, 8], ["10:19", 2014, 837, 13], ["10:20", 2290, 888, 16], ["10:21", 2379, 852, 36]], "top": [["commonswiki", 22370], ["wikidatawiki", 3974], ["enwiki", 3771], ["zhwikisource", 2466], ["fawiki", 1886], ["mgwiktionary", 1424], ["frwiki", 1148], ["arwiki", 775]], "idtop": [["Haji Sumatrabhumi", 7], ["Pemuda sukses di umur 13", 2], ["Taman Sari Gua Sunyaragi", 2], ["Daftar Residen Di Maluku", 2], ["Nuri Che Shiddiq", 2], ["Antilocapridae", 1], ["Jantung Kalimantan", 1], ["Daftar episode The Simpsons (Musim 21–sekarang)", 1]], "lat": [["10:07:40", 12.2], ["10:07:50", 11.1], ["10:08:00", 11.1], ["10:08:10", 12.1], ["10:08:20", 11.1], ["10:08:30", 11.1], ["10:08:40", 11.1], ["10:08:50", 11.1], ["10:09:00", 11.1], ["10:09:10", 12.1], ["10:09:20", 11.1], ["10:09:30", 11.1], ["10:09:40", 11.1], ["10:09:50", 11.1], ["10:10:00", 11.1], ["10:10:10", 11.1], ["10:10:20", 11.1], ["10:10:30", 11.1], ["10:10:40", 12.1], ["10:10:50", 11.1], ["10:11:00", 11.1], ["10:11:10", 11.1], ["10:11:20", 11.1], ["10:11:30", 11.1], ["10:11:40", 11.1], ["10:11:50", 11.1], ["10:12:00", 11.1], ["10:12:10", 11.1], ["10:12:20", 12.1], ["10:12:30", 11.1], ["10:12:40", 11.1], ["10:12:50", 11.1], ["10:13:00", 11.1], ["10:13:10", 11.1], ["10:13:20", 11.1], ["10:13:30", 11.1], ["10:13:40", 11.1], ["10:13:50", 11.1], ["10:14:00", 11.1], ["10:14:10", 11.1], ["10:14:20", 11.1], ["10:14:30", 11.1], ["10:14:40", 12.1], ["10:14:50", 11.1], ["10:15:00", 11.1], ["10:15:10", 11.1], ["10:15:20", 12.1], ["10:15:30", 12.1], ["10:15:40", 11.1], ["10:15:50", 11.1], ["10:16:00", 11.1], ["10:16:10", 12.1], ["10:16:20", 11.1], ["10:16:30", 11.1], ["10:16:40", 12.1], ["10:16:50", 11.1], ["10:17:00", 11.1], ["10:17:10", 12.1], ["10:17:20", 11.1], ["10:17:30", 11.1], ["10:17:40", 11.1], ["10:17:50", 11.1], ["10:18:00", 11.1], ["10:18:10", 11.1], ["10:18:20", 12.1], ["10:18:30", 11.1], ["10:18:40", 12.1], ["10:18:50", 11.1], ["10:19:00", 12.1], ["10:19:10", 11.1], ["10:19:20", 11.1], ["10:19:30", 12.1], ["10:19:40", 12.1], ["10:19:50", 11.1], ["10:20:00", 11.1], ["10:20:10", 11.1], ["10:20:20", 11.1], ["10:20:30", 11.1], ["10:20:40", 11.1], ["10:20:50", 11.1], ["10:21:00", 11.1], ["10:21:10", 12.1], ["10:21:20", 11.1], ["10:21:30", 12.1], ["10:21:40", 12.1], ["10:21:50", 12.1], ["10:22:00", 11.1], ["10:22:10", 11.1]], "lat_med": 11.1, "lat_max": 12.2, "batches": 91, "idedits": 49, "hb_med": 19.0};
+const fmt=n=>n.toLocaleString('en-US');
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let live=false;
+const S={start:Date.now(),n:0,min:new Map(),wiki:new Map(),idt:new Map(),feed:[],lat:[]};
+const bars=(el,list)=>{const e=$(el);e.innerHTML='';if(!list.length){e.innerHTML='<p class="note">Waiting for the first edit…</p>';return;}const mx=Math.max(...list.map(x=>x[1]));list.forEach((x,i)=>{const r=document.createElement('div');r.className='r'+(i===0?' a':'');const s=document.createElement('span');s.textContent=x[0];const b=document.createElement('div');const ii=document.createElement('i');ii.style.width=(x[1]/mx*100)+'%';b.appendChild(ii);const m=document.createElement('em');m.textContent=fmt(x[1]);r.append(s,b,m);e.appendChild(r);});};
+const figs=f=>{$('figs').innerHTML=f.map(x=>`<div class="${x[2]||''}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('');};
+let mins=D.mins;
+const s=$('strip');
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!mins.length){s.innerHTML='';return;}const l=48,r=40,t=12,b=28,iw=W-l-r,ih=H-t-b;const mx=Math.max(10,...mins.map(m=>m[1]));const step=mx>2000?1000:mx>200?100:10;const top=Math.ceil(mx/step)*step;const idmx=Math.max(4,...mins.map(m=>m[3]));const n=Math.max(mins.length,live?30:0);const bw=iw/n;let o='';
+for(let k=0;k<=4;k++){const v=Math.round(top*k/4),y=t+ih-ih*k/4;o+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--rule)"/><text x="${l-6}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`;}
+mins.forEach((m,i)=>{const x=l+i*bw+bw*.12,w=bw*.76,hb=m[2]/top*ih,hh=(m[1]-m[2])/top*ih;o+=`<rect x="${x}" y="${t+ih-hb}" width="${w}" height="${hb}" fill="var(--q)"><title>${m[0]} UTC: ${m[2]} bot events</title></rect><rect x="${x}" y="${t+ih-hb-hh}" width="${w}" height="${hh}" fill="var(--acc)"><title>${m[0]} UTC: ${m[1]-m[2]} human events</title></rect>`;if(i%(W<520?6:3)===0)o+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${m[0]}</text>`;});
+const pts=mins.map((m,i)=>`${l+i*bw+bw/2},${t+ih-m[3]/idmx*ih}`).join(' ');o+=`<polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+for(let k=0;k<=2;k++){const v=Math.round(idmx*k/2),y=t+ih-ih*k/2;o+=`<text x="${W-r+6}" y="${y+4}">${v}</text>`;}
+s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Change events per minute">${o}</svg>`;};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const feedRender=()=>{const f=$('feed');f.innerHTML=S.feed.length?S.feed.map(e=>{const d=e.delta,cls=d>0?'plus':d<0?'minus':'';return `<li><time>${esc(e.t)}</time><a href="https://id.wikipedia.org/wiki/${encodeURIComponent(e.title.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(e.title)}</a><em class="${cls}">${d>0?'+':''}${fmt(d)}</em></li>`;}).join(''):'<li><span></span><span class="note">Waiting for the first Indonesian edit…</span><span></span></li>';};
+// snapshot view
+const snapshot=()=>{
+ $('stxt').textContent='Snapshot · cloud run 10:00–10:23 UTC';
+ $('lede').textContent=`Live connection unavailable here, so this shows the recorded cloud run: ${fmt(D.n)} events through Spark Structured Streaming, Indonesian edits in HBase a median ${D.lat_med.toFixed(1)} s after they happened.`;
+ figs([[fmt(Math.round(D.mins.reduce((a,m)=>a+m[1],0)/D.mins.length)),'events per minute, all wikis'],[D.lat_med.toFixed(1)+' s','median edit-to-HBase delay','hot'],[fmt(D.idedits),'Indonesian article edits stored'],[D.hb_med.toFixed(0)+' ms','median HBase write per batch']]);
+ bars('wikis',D.top);bars('idtop',D.idtop);$('idsub').textContent='Main namespace edits written to HBase table wiki_edits_rt';
+ $('feed').parentElement.hidden=true;
+ $('foot').textContent='This page could not reach stream.wikimedia.org from here. Open the file wiki-pulse-live.html in a normal browser tab to watch the stream live.';
+ draw();};
+// live view
+const hhmm=ms=>new Date(ms).toISOString().slice(11,16);
+const tick=()=>{
+ const now=Date.now(),cut=now-30*60000;
+ for(const k of S.min.keys()) if(k<cut-60000) S.min.delete(k);
+ mins=[...S.min.entries()].sort((a,b)=>a[0]-b[0]).map(([k,v])=>[hhmm(k),v.n,v.b,v.id]);
+ const secs=Math.max(1,(now-S.start)/1000),lat=S.lat.slice(-200).sort((a,b)=>a-b),med=lat.length?lat[lat.length>>1]:0;
+ const idn=[...S.idt.values()].reduce((a,b)=>a+b,0);
+ figs([[fmt(Math.round(S.n/secs*60)),'events per minute, all wikis'],[med?med.toFixed(1)+' s':'–','median delay, edit to your screen','hot'],[fmt(idn),'Indonesian article edits seen'],[fmt(S.n),`events since you opened the page (${Math.floor(secs/60)} min)`]]);
+ bars('wikis',[...S.wiki.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8));
+ bars('idtop',[...S.idt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8));
+ feedRender();draw();
+ $('striph').textContent='Change events per minute across all wikis, last 30 minutes';$('idsub').textContent='Main namespace edits since you opened the page';};
+const onEv=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}
+ if(!d||!d.meta||d.meta.domain==='canary')return;
+ const now=Date.now(),et=Date.parse(d.meta.dt)||now,k=Math.floor(et/60000)*60000;
+ S.n++;const m=S.min.get(k)||{n:0,b:0,id:0};m.n++;if(d.bot)m.b++;if(d.wiki==='idwiki')m.id++;S.min.set(k,m);
+ S.wiki.set(d.wiki,(S.wiki.get(d.wiki)||0)+1);S.lat.push((now-et)/1000);if(S.lat.length>1000)S.lat.splice(0,500);
+ if(d.wiki==='idwiki'&&d.namespace===0&&(d.type==='edit'||d.type==='new')){
+  S.idt.set(d.title,(S.idt.get(d.title)||0)+1);
+  const len=d.length||{};S.feed.unshift({t:new Date(et).toISOString().slice(11,19),title:String(d.title||''),delta:(len.new||0)-(len.old||0)});S.feed.length=Math.min(S.feed.length,12);}};
+let es=null,timer=null;
+const connect=()=>{
+ try{es=new EventSource('https://stream.wikimedia.org/v2/stream/recentchange');}catch(_){snapshot();return;}
+ const giveUp=setTimeout(()=>{if(!live){try{es.close()}catch(_){};snapshot();}},8000);
+ es.onopen=()=>{};
+ es.onmessage=e=>{if(!live){live=true;clearTimeout(giveUp);$('status').classList.remove('off');$('stxt').textContent='Live';$('feed').parentElement.hidden=false;
+   $('lede').textContent='Connected straight to Wikimedia EventStreams. Every change on every Wikimedia wiki arrives here within a second or two; the page counts them as they come.';
+   $('foot').textContent='Same feed the cloud Spark Structured Streaming job reads. Batch figures above are from the 24-hour cloud run.';
+   timer=setInterval(tick,1000);tick();}
+  onEv(e);};
+ es.onerror=()=>{if(live){$('status').classList.add('off');$('stxt').textContent='Reconnecting…';setTimeout(()=>{if(es&&es.readyState===1){$('status').classList.remove('off');$('stxt').textContent='Live';}},4000);}};
+};
+snapshot();$('stxt').textContent='Connecting to the live stream…';connect();
+}
+</script>

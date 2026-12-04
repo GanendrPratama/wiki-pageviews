@@ -1,0 +1,17 @@
+root@vm:/home/user/wiki-pageviews/topic10$ docker exec hiveserver2 beeline -u jdbc:hive2://localhost:10000/ -e "$(cat sql/show_connect.sql)"
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.2.1)
++--------------------------------------------------+
+|                       _c0                        |
++--------------------------------------------------+
+| 4.2.1 r0f4761a83b40a279560359fa611a65774e42324b  |
++--------------------------------------------------+
+1 row selected (2.038 seconds)
++----------------------------+
+|            set             |
++----------------------------+
+| hive.execution.engine=tez  |
++----------------------------+
+1 row selected (0.013 seconds)
+Beeline version 4.2.1 by Apache Hive
+Closing: 0: jdbc:hive2://localhost:10000/

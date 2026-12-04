@@ -1,0 +1,18 @@
+root@vm:/home/user/wiki-pageviews/topic10$ docker exec hiveserver2 beeline -u jdbc:hive2://localhost:10000/ -e "$(cat /tmp/q3.sql)"
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.2.1)
+No rows affected (0.044 seconds)
++---------+------------+
+|  baris  | kunjungan  |
++---------+------------+
+| 517750  | 1071087    |
++---------+------------+
+1 row selected (0.87 seconds)
++---------+------------+
+|  baris  | kunjungan  |
++---------+------------+
+| 517750  | 1071087    |
++---------+------------+
+1 row selected (0.577 seconds)
+Beeline version 4.2.1 by Apache Hive
+Closing: 0: jdbc:hive2://localhost:10000/

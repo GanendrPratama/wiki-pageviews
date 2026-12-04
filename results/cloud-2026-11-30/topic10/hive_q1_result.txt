@@ -1,0 +1,53 @@
+root@vm:/home/user/wiki-pageviews/topic10$ docker exec hiveserver2 beeline -u jdbc:hive2://localhost:10000/ -e "$(cat /tmp/q1.sql)"
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.2.1)
+No rows affected (0.049 seconds)
+FROM pageviews_pq WHERE tgl = '2026-11-29'
+GROUP BY judul ORDER BY kunjungan DESC LIMIT 20
+FROM pageviews_pq WHERE tgl = '2026-11-29'
+GROUP BY judul ORDER BY kunjungan DESC LIMIT 20
+[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2        container       RUNNING      1          0        1        0       0       0  
+Reducer 3        container        INITED      1          0        0        1       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 01/03  [========>>------------------] 33%   ELAPSED TIME: 1.32 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
+[9A[2K----------------------------------------------------------------------------------------------
+[2K[36;1m        VERTICES      MODE        STATUS  TOTAL  COMPLETED  RUNNING  PENDING  FAILED  KILLED  
+[22;0m[2K----------------------------------------------------------------------------------------------
+[2KMap 1 .......... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 2 ...... container     SUCCEEDED      1          1        0        0       0       0  
+Reducer 3 ...... container     SUCCEEDED      1          1        0        0       0       0  
+[2K----------------------------------------------------------------------------------------------
+[2K[31;1mVERTICES: 03/03  [==========================>>] 100%  ELAPSED TIME: 1.40 s     
+[22;0m[2K----------------------------------------------------------------------------------------------
++-----------------------------------+------------+---------+
+|               judul               | kunjungan  | mobile  |
++-----------------------------------+------------+---------+
+| halaman_utama                     | 34648      | 8037    |
+| xnxx                              | 19889      | 19636   |
+| bhutan                            | 4394       | 4343    |
+| nurfaizi_suwandi                  | 4043       | 3874    |
+| rbtv_yogyakarta                   | 3125       | 3052    |
+| sugiono_politikus                 | 2904       | 2686    |
+| kematian_silva_nur_intania_putri  | 2823       | 2490    |
+| amran_sulaiman                    | 2591       | 2388    |
+| ahmad_doli_kurnia                 | 2453       | 2369    |
+| hong_kong                         | 2196       | 2169    |
+| xhamster                          | 2189       | 2163    |
+| suyudi_ario_seto                  | 2058       | 1944    |
+| xvideos                           | 2039       | 2030    |
+| listyo_sigit_prabowo              | 1904       | 1755    |
+| pierreemerick_aubameyang          | 1396       | 1326    |
+| sungai_citarum                    | 1363       | 19      |
+| pornografi                        | 1325       | 1271    |
+20 rows selected (1.793 seconds)
+| andi_syamsuddin_arsyad            | 1324       | 1240    |
+| hamka                             | 1288       | 1247    |
+| marc_márquez                      | 1240       | 1166    |
++-----------------------------------+------------+---------+
+Beeline version 4.2.1 by Apache Hive
+Closing: 0: jdbc:hive2://localhost:10000/

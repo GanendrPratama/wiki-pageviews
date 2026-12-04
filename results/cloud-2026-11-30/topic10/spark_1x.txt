@@ -1,0 +1,12 @@
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Tulis Parquet: 3.5 detik
+Data: 1x | Spark 4.3.0
+Q1 agregasi      pageviews_txt           0.80    0.62    0.49 | median    0.62 detik
+Q1 agregasi      pageviews_pq            0.40    0.42    0.33 | median    0.40 detik
+Q2 join          pageviews_pq            0.50    0.32    0.43 | median    0.43 detik
+Q3 partisi       pageviews_part          0.09    0.08    0.07 | median    0.08 detik
+Q3 non-partisi   pageviews_pq            0.15    0.09    0.08 | median    0.09 detik

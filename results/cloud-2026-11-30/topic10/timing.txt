@@ -1,0 +1,3 @@
+setup_1x 14
+setup_big 18
+ALLDONE

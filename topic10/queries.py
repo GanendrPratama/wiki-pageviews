@@ -1,5 +1,6 @@
 # Tiga query proyek (dipakai bersama oleh Hive dan Spark SQL). {t} = nama tabel.
-TGL = "2026-10-31"
+import os
+TGL = os.environ.get("TGL", "2026-10-31")
 Q1 = f"""SELECT judul, SUM(total) AS kunjungan, SUM(mobile) AS mobile
 FROM {{t}} WHERE tgl = '{TGL}'
 GROUP BY judul ORDER BY kunjungan DESC LIMIT 20"""

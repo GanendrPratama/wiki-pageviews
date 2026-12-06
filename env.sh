@@ -8,7 +8,7 @@ export HBASE_HOME=${HBASE_HOME:-$INSTALL_DIR/hbase}
 export KAFKA_HOME=${KAFKA_HOME:-$INSTALL_DIR/kafka}
 export KAFKA_DATA=${KAFKA_DATA:-$HOME/kafka-data}
 export KAFKA_BOOTSTRAP=${KAFKA_BOOTSTRAP:-localhost:9092}
-export HBASE_REST_PORT=${HBASE_REST_PORT:-8085}
+export HBASE_REST_PORT=${HBASE_REST_PORT:-8070}   # 8080 is ZooKeeper's admin server, 8085 the REST info page
 export ZK_DIR=${ZK_DIR:-$HOME/hbase-zk}
 if [[ -z ${JAVA_HOME:-} ]] && command -v java >/dev/null; then
   JAVA_HOME=$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")

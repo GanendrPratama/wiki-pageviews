@@ -13,15 +13,16 @@ sys.path.insert(0, os.path.join(REPO, "scripts"))
 from prepare_pageviews import normalize  # same title rule as the batch layer, so titles join  # noqa: E402
 
 KAFKA = os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092")
-TOPIC = "suntingan"
+TOPIC = os.environ.get("TOPIK", "suntingan")  # 'suntingan-ulang' for a replay of past edits
 TOPIC_UJI = "suntingan-uji"
 
 DATA = os.path.join(REPO, "data")
 PAGEVIEWS_PQ = os.path.join(DATA, "parquet", "pageviews")        # batch: partitioned by tgl
 BASELINE_PQ = os.path.join(DATA, "parquet", "baseline_kunjungan")  # batch: one row per article
-STREAM = os.path.join(DATA, "stream")
+STREAM = os.environ.get("STREAM_DIR", os.path.join(DATA, "stream"))  # separate folder for a replay
 PER_MENIT_PQ = os.path.join(STREAM, "suntingan_per_menit")         # streaming: 1-minute windows
 PERINGATAN_CSV = os.path.join(STREAM, "peringatan_vandalisme.csv")
+SUNTINGAN_CSV = os.path.join(STREAM, "suntingan_terbaru.csv")       # every edit, for the dashboard feed
 METRICS_CSV = os.path.join(STREAM, "metrics.csv")
 
 # Possible vandalism: an anonymous (logged-out) editor removes more than 1,000 bytes in one edit.

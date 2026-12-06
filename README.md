@@ -20,7 +20,7 @@ Hybrid batch + streaming, all on one machine (pseudo-distributed):
 | Storage | HBase `wiki_pageviews_hourly` on HDFS; Parquet partitioned by `tgl` (`scripts/pageviews_parquet.py`) | HBase `wiki_edits_rt` (every edit, via REST); Parquet `data/stream/suntingan_per_menit` |
 | Processing | Spark SQL (Hive 4.2.1 as comparison, `topic10/`); per-article baseline of views | Spark Structured Streaming `realtime/suntingan_stream.py`: 1-minute windows, 2-minute watermark, checkpoints |
 | Analysis | Q1-Q3 in `topic10/queries.py` | Stream-static join of edit windows with the pageview baseline: trending articles and possible vandalism (`realtime/aturan.py`) |
-| Output | HBase lookups, Spark results | Alerts on the console and `data/stream/peringatan_vandalisme.csv`, `realtime/suntingan_report.py` |
+| Output | HBase lookups, Spark results | Alerts on the console and `data/stream/peringatan_vandalisme.csv`, `realtime/suntingan_report.py`, live dashboard `dashboard/server.py` (port 8050) |
 
 Rules (in `realtime/aturan.py`):
 - **Possible vandalism**: an anonymous editor removes more than 1,000 bytes in one edit. Priority `TINGGI`
@@ -31,11 +31,27 @@ Rules (in `realtime/aturan.py`):
 ## Real-time layer with Kafka
 
 ```bash
-./setup.sh && ./start.sh                         # also installs and starts Kafka 4.3.2 (KRaft) and the HBase REST server
-scripts/fetch_latest.sh "$PWD" data/tsv <YYYYMMDDHH>   # pageviews from that hour up to the newest dump
+./setup.sh && ./start.sh                         # also installs and starts Kafka 4.3.2 (KRaft) and the HBase REST server (port 8070)
+scripts/fetch_latest.sh "$PWD" data/tsv <YYYYMMDDHH>   # pageviews from that hour up to the newest dump (one hour is about 52 MB to download)
 python3 scripts/pageviews_parquet.py              # Parquet by tgl + baseline (needs pyspark, e.g. topic10/venv/bin/python)
-realtime/run_realtime.sh 20                      # topics, HBase table, producer + streaming job for 20 minutes, then the report
+realtime/jalankan.sh                             # keep the real-time layer running (see below)
 ```
+
+`realtime/jalankan.sh` starts whatever is not running and leaves the rest alone, so it can be run again at any time:
+services, Kafka topics, the HBase table, the streaming job (continues from its Spark checkpoint), the producer
+(continues right after the last EventStreams event it read, saved in `data/stream/producer_posisi.txt`, so edits made
+while it was down are sent too) and the dashboard. Stop it with `realtime/hentikan.sh`.
+For a fixed-length run that ends with the report, use `realtime/run_realtime.sh MINUTES` instead.
+
+With pageviews for a single hour the baseline has no earlier hours to compare with, so `rasio_lonjakan` stays empty and
+trending comes from edit bursts only; two or more hours enable the jump in views.
+
+The live dashboard is `dashboard/server.py`, started by `realtime/jalankan.sh`: open `http://<machine>:8050` in a browser.
+The page asks the server for new data every 5 seconds and redraws itself: possible vandalism with priority and diff
+links, the latest edits (about 10 seconds after they happen), edits per minute, trending articles and the batch layer's
+jumps in views. To reach it from other computers, run it on a machine they can reach (for example the group's Raspberry Pi
+on the same network) and allow port 8050. `python dashboard/build_dashboard.py` writes the same page as one static file
+(a snapshot, e.g. for the report); `realtime/run_realtime.sh` rebuilds that file every 10 seconds while it runs.
 
 Or by hand, in separate terminals from `realtime/`: `python suntingan_stream.py run`, `python suntingan_producer.py`,
 then `python suntingan_report.py`. Windows close about 2 to 3 minutes after their edits (watermark).
@@ -49,7 +65,7 @@ A full rerun in the cloud on 30 Nov 2026 (latest 24 hours, HBase, Hive vs Spark 
 through Spark Structured Streaming into HBase, before Kafka was added: `realtime/collector.py` and `stream_job.py`
 are that file-based prototype): see the report in [English](docs/cloud-demo-report.md)
 or [Bahasa Indonesia](docs/cloud-demo-report.id.md). Raw results are in
-[`results/cloud-2026-11-30/`](results/cloud-2026-11-30/), the dashboard in [`dashboard/wiki-pulse.html`](dashboard/wiki-pulse.html).
+[`results/cloud-2026-11-30/`](results/cloud-2026-11-30/), the dashboard of that run in [`dashboard/wiki-pulse.html`](dashboard/wiki-pulse.html).
 
 ## Recreate it
 
@@ -94,6 +110,8 @@ for example `INSTALL_DIR=$HOME/apps ./setup.sh`.
 | `realtime/suntingan_report.py` | Edits per minute, trending articles, possible vandalism |
 | `realtime/suntingan_uji_producer.py` | Throughput test producer for topic `suntingan-uji` |
 | `realtime/run_realtime.sh` | Run the whole real-time layer for N minutes |
+| `dashboard/server.py` | Live dashboard Wiki Pantau at port 8050 (the page polls `/api/data` every 5 seconds) |
+| `dashboard/build_dashboard.py`, `wiki-pantau.template.html` | Reads the pipeline output for the dashboard; can also write it as one static snapshot file |
 | `realtime/collector.py`, `stream_job.py` | Prototype of 30 Nov 2026 without Kafka (files as the landing zone) |
 | `topic10/chain_cloud.sh` | Run the whole Hive vs Spark benchmark for one date (`TGL`) |
 | `docs/` | Cloud demo report (English and Indonesian) |

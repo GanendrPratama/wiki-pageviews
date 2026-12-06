@@ -18,7 +18,7 @@ prints how many rows per second arrive and how many Spark can process.
 
 The baseline comes from scripts/pageviews_parquet.py; without it the job still runs, with empty
 baseline columns. Environment: KAFKA_BOOTSTRAP (localhost:9092), HBASE_REST
-(http://localhost:8085, or 'off'), SUMBER_FOLDER (read JSON lines from a folder instead of Kafka,
+(http://localhost:8070, or 'off'), SUMBER_FOLDER (read JSON lines from a folder instead of Kafka,
 for offline tests).
 """
 import base64, json, os, sys, time, urllib.request
@@ -26,9 +26,9 @@ from datetime import datetime
 import pyspark
 from pyspark.sql import SparkSession, functions as F
 from aturan import (BASELINE_PQ, KAFKA, METRICS_CSV, PER_MENIT_PQ, PERINGATAN_CSV, RATA_POPULER, SKEMA_DDL,
-                    STREAM, TOPIC, tandai, vandal_per_suntingan)
+                    STREAM, SUNTINGAN_CSV, TOPIC, tandai, vandal_per_suntingan)
 
-HBASE_REST = os.environ.get("HBASE_REST", f"http://localhost:{os.environ.get('HBASE_REST_PORT', '8085')}")
+HBASE_REST = os.environ.get("HBASE_REST", f"http://localhost:{os.environ.get('HBASE_REST_PORT', '8070')}")
 SUMBER_FOLDER = os.environ.get("SUMBER_FOLDER")
 TRIGGER = "10 seconds"
 BASE_COLS = ["judul", "rata_per_jam", "kunjungan_jam_terakhir", "rasio_lonjakan"]
@@ -50,7 +50,7 @@ def session(mode):
 def read_events(spark, topic, starting):
     """Kafka value (JSON bytes) -> the 8 columns; 'masuk' = when Kafka received the message."""
     if SUMBER_FOLDER:
-        raw = (spark.readStream.option("maxFilesPerTrigger", 1).text(SUMBER_FOLDER)
+        raw = (spark.readStream.text(SUMBER_FOLDER)
                .withColumn("masuk", F.current_timestamp()))
     else:
         raw = (spark.readStream.format("kafka").option("kafka.bootstrap.servers", KAFKA)
@@ -118,8 +118,9 @@ def hbase_put(rows):
 def make_edit_sink(baseline):
     os.makedirs(STREAM, exist_ok=True)
     for path, header in [(METRICS_CSV, "batch,diproses,suntingan,peringatan,suntingan_terbaru,"
-                                       "jeda_terbaru_dtk,jeda_rata_dtk,hbase_ms\n"),
-                         (PERINGATAN_CSV, "waktu,judul,selisih_ukuran,prioritas,rata_per_jam,lihat_perubahan\n")]:
+                                       "jeda_terbaru_dtk,jeda_rata_dtk,jeda_kafka_dtk,hbase_ms\n"),
+                         (PERINGATAN_CSV, "waktu,judul,selisih_ukuran,prioritas,rata_per_jam,lihat_perubahan\n"),
+                         (SUNTINGAN_CSV, "waktu,judul,jenis,selisih_ukuran,anonim,bot,vandal,diproses\n")]:
         if not os.path.exists(path):
             with open(path, "w") as f:
                 f.write(header)
@@ -139,6 +140,11 @@ def make_edit_sink(baseline):
             hbase_put(rows)
         hbase_ms = (time.time() - t0) * 1000
         alerts = [r for r in rows if r["dugaan_vandalisme"]]
+        done = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(now))
+        with open(SUNTINGAN_CSV, "a") as f:  # titles are normalized: no commas or quotes
+            for r in sorted(rows, key=lambda r: r["waktu"]):
+                f.write(f"{r['waktu']},{r['judul']},{r['jenis']},{r['selisih_ukuran']},{int(r['anonim'])},"
+                        f"{int(r['bot'])},{int(bool(r['dugaan_vandalisme']))},{done}\n")
         with open(PERINGATAN_CSV, "a") as f:
             for r in alerts:
                 link = f"https://id.wikipedia.org/w/index.php?diff={r['revisi_baru']}"
@@ -148,9 +154,10 @@ def make_edit_sink(baseline):
                         f"{r['rata_per_jam'] if r['rata_per_jam'] is not None else ''},{link}\n")
         ages = [now - r["waktu"].timestamp() for r in rows]
         newest = max(r["waktu"] for r in rows)
+        kafka_age = now - max(r["masuk"] for r in rows).timestamp()  # Kafka received -> HBase written
         with open(METRICS_CSV, "a") as f:
             f.write(f"{batch_id},{time.strftime('%H:%M:%S', time.gmtime(now))},{len(rows)},{len(alerts)},"
-                    f"{newest.strftime('%H:%M:%S')},{min(ages):.1f},{sum(ages) / len(ages):.1f},{hbase_ms:.0f}\n")
+                    f"{newest.strftime('%H:%M:%S')},{min(ages):.1f},{sum(ages) / len(ages):.1f},{kafka_age:.1f},{hbase_ms:.0f}\n")
         print(f"batch {batch_id}: {len(rows)} edits -> HBase, {len(alerts)} alerts, "
               f"newest edit {min(ages):.1f} s old", flush=True)
     return sink

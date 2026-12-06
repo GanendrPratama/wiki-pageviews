@@ -54,9 +54,12 @@ base = (win.groupBy("judul")
                 F.sum(F.when(is_last, F.col("total")).otherwise(0)).alias("kunjungan_jam_terakhir"),
                 F.round(100.0 * F.sum("mobile") / F.sum("total"), 1).alias("persen_mobile"))
            .withColumn("rata_per_jam",
-                       F.round((F.col("kunjungan_total") - F.col("kunjungan_jam_terakhir")) / F.lit(prior), 2))
+                       F.round((F.col("kunjungan_total") - F.col("kunjungan_jam_terakhir")) / F.lit(prior), 2)
+                       if n_hours > 1 else F.col("kunjungan_total").cast("double"))
+           # A jump needs at least two hours to compare; with one hour the ratio stays empty
            .withColumn("rasio_lonjakan",
-                       F.round(F.col("kunjungan_jam_terakhir") / F.greatest(F.col("rata_per_jam"), F.lit(1.0)), 2))
+                       F.round(F.col("kunjungan_jam_terakhir") / F.greatest(F.col("rata_per_jam"), F.lit(1.0)), 2)
+                       if n_hours > 1 else F.lit(None).cast("double"))
            .withColumn("jam_terakhir", F.lit(last)))
 base.coalesce(1).write.mode("overwrite").parquet(BASELINE_PQ)
 base = spark.read.parquet(BASELINE_PQ)

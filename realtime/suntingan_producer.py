@@ -2,10 +2,17 @@
 """Ingestion: send id.wikipedia article edits from Wikimedia EventStreams to the Kafka topic 'suntingan'.
 
 Usage:  python realtime/suntingan_producer.py [MINUTES]   (default: runs until Ctrl+C)
+        TOPIK=suntingan-ulang python realtime/suntingan_producer.py --since 2026-12-05T07:00:00Z --until 2026-12-06T07:00:00Z
+          Replay: EventStreams sends past events again from --since (Wikimedia keeps a few days);
+          the producer stops at the first event at or after --until.
+        python realtime/suntingan_producer.py --posisi data/stream/producer_posisi.txt [--since TIME]
+          Resume: keeps EventStreams' Last-Event-ID in that file and, when restarted, continues right
+          after the last event it read, so edits made while it was down are sent too (no gap).
+          --since is used only when the file does not exist yet.
 Message key = judul (so all edits of one article go to the same partition, in order).
 Message value, 8 fields: judul, waktu, jenis, bot, anonim, selisih_ukuran, minor, revisi_baru
 """
-import ipaddress, json, os, ssl, sys, time, urllib.request
+import argparse, ipaddress, json, os, signal, ssl, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from confluent_kafka import Producer
 from aturan import KAFKA, TOPIC, normalize
@@ -46,11 +53,14 @@ def to_event(ev):
     }
 
 
-def lines(last_id):
+def lines(last_id, since):
     headers = dict(HEADERS)
+    url = URL
     if last_id:
         headers["Last-Event-ID"] = last_id  # resume where the dropped connection stopped
-    req = urllib.request.Request(URL, headers=headers)
+    elif since:
+        url += "?" + urllib.parse.urlencode({"since": since})
+    req = urllib.request.Request(url, headers=headers)
     # 20 s timeout: the all-wiki stream carries dozens of events per second, so silence means a stall
     with urllib.request.urlopen(req, timeout=20, context=CTX) as r:
         for raw in r:
@@ -58,21 +68,51 @@ def lines(last_id):
 
 
 def main():
-    stop_at = time.time() + float(sys.argv[1]) * 60 if len(sys.argv) > 1 else float("inf")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("minutes", nargs="?", type=float, help="stop after this many minutes")
+    ap.add_argument("--since", help="replay from this UTC time, e.g. 2026-12-05T07:00:00Z")
+    ap.add_argument("--until", help="with --since: stop at this UTC time")
+    ap.add_argument("--posisi", help="file that keeps the stream position, to resume without a gap")
+    a = ap.parse_args()
+
+    def stop(*_):  # Ctrl+C or kill: flush to Kafka and save the position before exiting
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    stop_at = time.time() + a.minutes * 60 if a.minutes else float("inf")
+    until = datetime.fromisoformat(a.until.replace("Z", "+00:00")).timestamp() if a.until else float("inf")
     p = Producer({"bootstrap.servers": KAFKA, "linger.ms": 20})
-    last_id, sent = None, 0
-    print(f"Sending id.wikipedia article edits to topic '{TOPIC}' at {KAFKA}. Stop with Ctrl+C.", flush=True)
+    last_id, sent, done = None, 0, False
+    if a.posisi and os.path.exists(a.posisi):
+        last_id = open(a.posisi).read().strip() or None
+    saved = time.time()
+
+    def save():
+        if a.posisi and last_id:
+            with open(a.posisi + ".tmp", "w") as f:
+                f.write(last_id)
+            os.replace(a.posisi + ".tmp", a.posisi)
+    print(f"Sending id.wikipedia article edits to topic '{TOPIC}' at {KAFKA}"
+          f"{', resuming after the saved position' if last_id else f', replaying from {a.since}' if a.since else ''}"
+          ". Stop with Ctrl+C.", flush=True)
     try:
-        while time.time() < stop_at:
+        while time.time() < stop_at and not done:
             try:
-                for line in lines(last_id):
+                for line in lines(last_id, a.since):
                     if time.time() >= stop_at:
                         break
                     if line.startswith("id:"):
                         last_id = line[3:].strip()
+                        if time.time() - saved > 5:  # position on disk at most 5 s old
+                            save()
+                            saved = time.time()
                     elif line.startswith("data:"):
                         try:
-                            e = to_event(json.loads(line[5:]))
+                            raw = json.loads(line[5:])
+                            if (raw.get("timestamp") or 0) >= until:
+                                done = True
+                                break
+                            e = to_event(raw)
                         except (ValueError, KeyError):
                             continue  # skip a damaged line
                         if e:
@@ -88,6 +128,7 @@ def main():
         pass
     finally:
         p.flush(10)
+        save()
         print("Sent:", sent, flush=True)
 
 

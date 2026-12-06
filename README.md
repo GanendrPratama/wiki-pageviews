@@ -28,6 +28,23 @@ Rules (in `realtime/aturan.py`):
 - **Trending** in a 1-minute window: 3+ edits on one article, or any edit on an article whose newest hour of
   views is at least 3 times its average and at least 100 views.
 
+## Quick start: everything on one machine
+
+```bash
+./jalankan_semua.sh      # install, start, fetch the newest hour of pageviews (~50 MB), then streaming + dashboard
+```
+Then open http://localhost:8050. Run it again after a restart; finished steps are skipped.
+
+**On a Windows laptop** use WSL (Ubuntu), with at least 6 GB of memory free for it. If WSL is not installed yet, run
+`wsl --install -d Ubuntu` in PowerShell as administrator and restart. Then, in the Ubuntu terminal, copy the folder into
+Linux (faster than running it from `C:`) and turn Windows line endings back into Linux ones before the first run:
+```bash
+cp -r /mnt/c/Users/<user>/Documents/Projects/wiki-pageviews ~/ && cd ~/wiki-pageviews
+find . -path ./.git -prune -o -type f \( -name '*.sh' -o -name '*.py' -o -name '*.hbase' -o -name '*.xml' -o -name '*.properties' -o -name '*.sql' \) -print0 | xargs -0 sed -i 's/\r$//'
+./jalankan_semua.sh
+```
+The dashboard opens in the Windows browser at http://localhost:8050.
+
 ## Real-time layer with Kafka
 
 ```bash
@@ -92,6 +109,7 @@ for example `INSTALL_DIR=$HOME/apps ./setup.sh`.
 
 | File | Purpose |
 |---|---|
+| `jalankan_semua.sh` | Everything in one go: install, start, smallest batch, streaming and dashboard |
 | `setup.sh`, `start.sh`, `stop.sh`, `env.sh` | Install, start and stop Hadoop, HBase (+ REST server) and Kafka |
 | `run_all.sh` | Full pipeline: fetch, create table, load, query |
 | `config/` | Hadoop and HBase config templates (same as the Pi), Kafka KRaft config |

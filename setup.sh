@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time install of Java, Hadoop (HDFS only) and HBase in pseudo-distributed mode,
+# One-time install of Java, Hadoop (HDFS only), HBase in pseudo-distributed mode and Kafka (KRaft),
 # using the same configuration as the original Raspberry Pi.
 # Tested on Debian 13 (aarch64). Should work on Debian/Ubuntu x86_64 or aarch64.
 # Usage: ./setup.sh            (installs to /opt, needs sudo once)
@@ -22,6 +22,7 @@ arch=$(uname -m)
 hadoop_tar=hadoop-$HADOOP_VERSION.tar.gz
 [[ $arch == aarch64 ]] && hadoop_tar=hadoop-$HADOOP_VERSION-aarch64.tar.gz
 hbase_tar=hbase-$HBASE_VERSION-hadoop3-bin.tar.gz
+kafka_tar=kafka_2.13-$KAFKA_VERSION.tgz
 dl() { # $1 = path under the Apache dist tree
   local f; f=$(basename "$1")
   [[ -s $REPO/downloads/$f ]] && return 0
@@ -41,9 +42,15 @@ if [[ ! -d $INSTALL_DIR/hbase-$HBASE_VERSION-hadoop3 ]]; then
   dl "hbase/$HBASE_VERSION/$hbase_tar"
   maybe_sudo tar -xzf "$REPO/downloads/$hbase_tar" -C "$INSTALL_DIR"
 fi
+if [[ ! -d $INSTALL_DIR/kafka_2.13-$KAFKA_VERSION ]]; then
+  dl "kafka/$KAFKA_VERSION/$kafka_tar"
+  maybe_sudo tar -xzf "$REPO/downloads/$kafka_tar" -C "$INSTALL_DIR"
+fi
 maybe_sudo ln -sfn "$INSTALL_DIR/hadoop-$HADOOP_VERSION" "$HADOOP_HOME"
 maybe_sudo ln -sfn "$INSTALL_DIR/hbase-$HBASE_VERSION-hadoop3" "$HBASE_HOME"
-maybe_sudo chown -R "$(id -un):$(id -gn)" "$INSTALL_DIR/hadoop-$HADOOP_VERSION" "$INSTALL_DIR/hbase-$HBASE_VERSION-hadoop3"
+maybe_sudo ln -sfn "$INSTALL_DIR/kafka_2.13-$KAFKA_VERSION" "$KAFKA_HOME"
+maybe_sudo chown -R "$(id -un):$(id -gn)" "$INSTALL_DIR/hadoop-$HADOOP_VERSION" "$INSTALL_DIR/hbase-$HBASE_VERSION-hadoop3" \
+  "$INSTALL_DIR/kafka_2.13-$KAFKA_VERSION"
 
 # 3) Configuration
 sed "s|__HADOOP_HOME__|$HADOOP_HOME|g" "$REPO/config/hadoop/core-site.xml" > "$HADOOP_HOME/etc/hadoop/core-site.xml"
@@ -55,9 +62,15 @@ if ! grep -q 'Appended to .*by setup.sh' "$HBASE_HOME/conf/hbase-env.sh"; then
   sed "s|__JAVA_HOME__|$JAVA_HOME|g" "$REPO/config/hbase/hbase-env.sh" >> "$HBASE_HOME/conf/hbase-env.sh"
 fi
 mkdir -p "$ZK_DIR"
+sed "s|__KAFKA_DATA__|$KAFKA_DATA|g" "$REPO/config/kafka/server.properties" > "$KAFKA_HOME/config/wiki-server.properties"
 
 # 4) Format HDFS once
 if [[ ! -d $HADOOP_HOME/data/namenode/current ]]; then
   "$HADOOP_HOME/bin/hdfs" namenode -format -nonInteractive
+fi
+# 5) Format Kafka's KRaft storage once (one node is broker and controller)
+if [[ ! -f $KAFKA_DATA/meta.properties ]]; then
+  "$KAFKA_HOME/bin/kafka-storage.sh" format --standalone -t "$("$KAFKA_HOME/bin/kafka-storage.sh" random-uuid)" \
+    -c "$KAFKA_HOME/config/wiki-server.properties"
 fi
 echo "Setup done. Next: ./start.sh"

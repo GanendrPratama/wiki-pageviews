@@ -1,0 +1,5 @@
+# Live edit log, written by realtime/suntingan_stream.py through the HBase REST server
+# Row key : <judul_ternormalisasi>#<YYYYMMDDHHMMSS>   (same prefix as wiki_pageviews_hourly)
+# CF      : e -> e:jenis, e:bot, e:anonim, e:selisih, e:minor, e:revisi, e:vandal, e:prioritas, e:rata_kunjungan
+create 'wiki_edits_rt', {NAME => 'e', VERSIONS => 1, COMPRESSION => 'GZ', BLOOMFILTER => 'ROW'}
+describe 'wiki_edits_rt'

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Wiki Pantau: vandalisme dan artikel trending</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#eceef0,#0f1012);--card:light-dark(#ffffff,#191919);--ink:light-dark(#191919,#efefef);
+ --soft:light-dark(#5f6368,#9c9c9c);--rule:light-dark(#e2e4e7,#303030);--axis:light-dark(#c2c2c2,#474747);
+ --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);
+ --crit:#dc3c3d;--serious:#f18a59;--crit-wash:light-dark(#fdeeee,#2a1617);--link:light-dark(#1b64be,#6aabf1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px)}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:2px 0 0;font-size:14px}
+.banner{background:light-dark(#fff4d6,#3a2f10);border:1px solid light-dark(#f2c14e,#7a6220);padding:8px 12px;margin:0 0 16px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-top:18px}
+.tile{background:var(--card);border:1px solid var(--rule);padding:14px 16px}
+.tile b{display:block;font-size:clamp(26px,3vw,34px);letter-spacing:-.02em;line-height:1.15}
+.tile span{color:var(--soft);font-size:13px}
+.tile.alert{border-color:var(--crit);background:var(--crit-wash)}
+.tile.alert b{color:var(--crit)}
+.panel{background:var(--card);border:1px solid var(--rule);padding:18px;margin-top:16px}
+.panel.alert{border-top:4px solid var(--crit)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--rule)}
+.seg button{font:inherit;font-size:13px;background:none;color:var(--ink);border:0;padding:5px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.two .panel{margin-top:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{color:var(--soft);font-weight:500;font-size:13px}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--link)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#fff;padding:2px 8px;white-space:nowrap}
+.badge.TINGGI{background:var(--crit)}.badge.BIASA{background:var(--serious);color:#0b0b0b}
+.minus{color:var(--crit);font-weight:600}
+.empty{color:var(--soft);padding:14px 0}
+.fig{position:relative;height:300px;margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--soft)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--rule);box-shadow:0 4px 14px rgba(0,0,0,.15);padding:8px 10px;font-size:13px;white-space:nowrap;display:none;z-index:2}
+.tip b{display:block}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,14em) 1fr max-content;gap:10px;align-items:center;font-size:14px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{display:block;height:14px;background:var(--s1);border-radius:0 4px 4px 0}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--soft)}
+details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--soft)}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 24px;font-size:13px;color:var(--soft)}
+.rules b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="banner" id="banner" hidden></div>
+<h1>Wiki Pantau</h1>
+<p class="sub">Suntingan Wikipedia bahasa Indonesia secara langsung: dugaan vandalisme dan artikel trending.
+EventStreams → Kafka → Spark Structured Streaming → HBase, digabung dengan kunjungan per jam dari lapisan batch.</p>
+<p class="sub" id="meta"></p>
+<div class="tiles" id="tiles"></div>
+
+<div class="panel alert">
+ <div class="head">
+  <div><h2>⚠ Peringatan dugaan vandalisme</h2>
+  <p class="sub" id="alsub"></p></div>
+  <div class="seg" role="group" aria-label="Saring prioritas">
+   <button type="button" data-f="semua" aria-pressed="true">Semua</button>
+   <button type="button" data-f="TINGGI" aria-pressed="false">Hanya prioritas tinggi</button>
+  </div>
+ </div>
+ <div class="scroll"><table id="altab"><thead><tr><th>Waktu (UTC)</th><th>Prioritas</th><th>Artikel</th>
+ <th class="n">Byte dihapus</th><th class="n">Dibaca rata-rata per jam</th><th>Perubahan</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="panel">
+ <h2>Suntingan artikel per menit</h2>
+ <p class="sub">Jendela 1 menit dari Spark Structured Streaming, ditulis 2–3 menit setelahnya (watermark). ▲ menandai menit dengan dugaan vandalisme, yang sudah terdeteksi per suntingan sebelum jendelanya ditutup.</p>
+ <div class="legend"><span><i style="background:var(--s1)"></i>Pengguna terdaftar</span><span><i style="background:var(--s2)"></i>Anonim</span><span><b style="color:var(--crit)">▲</b> Dugaan vandalisme</span></div>
+ <div class="fig" id="fig"><div class="tip" id="tip"></div></div>
+ <details><summary>Lihat sebagai tabel</summary><div class="scroll"><table id="mintab"><thead><tr><th>Menit (UTC)</th><th class="n">Terdaftar</th><th class="n">Anonim</th><th class="n">Dugaan vandalisme</th></tr></thead><tbody></tbody></table></div></details>
+</div>
+
+<div class="two">
+ <div class="panel"><h2>Artikel trending</h2><p class="sub" id="trsub"></p>
+  <div class="scroll"><table id="trtab"><thead><tr><th>Artikel</th><th class="n">Suntingan</th><th class="n">Kunjungan jam terakhir</th><th class="n">Rata-rata per jam</th><th>Alasan</th></tr></thead><tbody></tbody></table></div></div>
+ <div class="panel"><h2>Paling banyak disunting</h2><p class="sub">Selama run ini. ⚠ = ada dugaan vandalisme.</p><div class="bars" id="top"></div></div>
+</div>
+
+<div class="panel">
+ <h2>Lapisan batch: lonjakan kunjungan</h2>
+ <p class="sub" id="bsub"></p>
+ <div class="scroll"><table id="btab"><thead><tr><th>Artikel</th><th class="n">Kunjungan jam terakhir</th><th class="n">Rata-rata per jam</th><th class="n">Lonjakan</th><th class="n">Mobile</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="panel"><h2>Aturan deteksi</h2><div class="rules" id="rules" style="margin-top:8px"></div></div>
+<p class="note" id="foot"></p>
+</div>
+<script>
+const D={"dibuat": "2026-12-06 11:47:24", "rentang": ["2026-12-06 11:13", "2026-12-06 11:43"], "ringkas": {"suntingan": 46, "artikel": 36, "anonim": 1, "peringatan": 0, "tinggi": 0, "trending": 0, "cocok": 19, "baris_menit": 45, "jeda_median": 6.2, "jeda_maks": 41.2, "jeda_label": "median jeda suntingan sampai HBase", "batch": 5, "hbase_median": 48.0}, "menit": [["11:13", 1, 0, 0, 1], ["11:14", 3, 0, 0, 1], ["11:15", 2, 0, 0, 1], ["11:16", 1, 0, 0, 1], ["11:17", 1, 0, 0, 1], ["11:18", 1, 1, 0, 1], ["11:19", 0, 0, 0, 1], ["11:20", 0, 0, 0, 1], ["11:21", 1, 0, 0, 1], ["11:22", 1, 0, 0, 1], ["11:23", 2, 0, 0, 1], ["11:24", 2, 0, 0, 1], ["11:25", 2, 0, 0, 1], ["11:26", 2, 0, 0, 1], ["11:27", 1, 0, 0, 1], ["11:28", 3, 0, 0, 1], ["11:29", 2, 0, 0, 1], ["11:30", 2, 0, 0, 1], ["11:31", 3, 0, 0, 1], ["11:32", 1, 0, 0, 1], ["11:33", 1, 0, 0, 1], ["11:34", 1, 0, 0, 1], ["11:35", 2, 0, 0, 1], ["11:36", 3, 0, 0, 1], ["11:37", 1, 0, 0, 1], ["11:38", 1, 0, 0, 1], ["11:39", 1, 0, 0, 1], ["11:40", 1, 0, 0, 1], ["11:41", 0, 0, 0, 1], ["11:42", 2, 0, 0, 1], ["11:43", 1, 0, 0, 1]], "peringatan": [], "trending": [], "top": [["clayface_film", 6, false], ["daftar_alutsista_tentara_nasional_indonesia_angkatan_udara", 2, false], ["hiu_paus", 2, false], ["meutya_hafid", 2, false], ["xia_yuanji", 2, false], ["taffy_seri_televisi", 2, false], ["trendy_springbed", 1, false], ["hendrick_gozali", 1, false]], "baseline": {"artikel": 34172, "jam_terakhir": "2026-12-06 07:00", "lonjakan": [{"judul": "universitas_kebangsaan", "jam_terakhir": 240, "rata": 240.0, "rasio": null, "mobile": 90.8}, {"judul": "sydney", "jam_terakhir": 126, "rata": 126.0, "rasio": null, "mobile": 98.4}, {"judul": "xhamster", "jam_terakhir": 135, "rata": 135.0, "rasio": null, "mobile": 97.8}, {"judul": "halaman_utama", "jam_terakhir": 885, "rata": 885.0, "rasio": null, "mobile": 59.3}, {"judul": "xnxx", "jam_terakhir": 717, "rata": 717.0, "rasio": null, "mobile": 98.0}, {"judul": "hong_kong", "jam_terakhir": 215, "rata": 215.0, "rasio": null, "mobile": 98.6}, {"judul": "3726_mdpl", "jam_terakhir": 159, "rata": 159.0, "rasio": null, "mobile": 88.1}]}, "aturan": {"hapus": 1000, "populer": 10, "burst": 3, "rasio": 3.0, "min_kunjungan": 100}};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>n==null?'–':Number(n).toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:d});
+const nama=j=>j.replace(/_/g,' ');
+const R=D.ringkas, A=D.aturan;
+if($('banner').textContent.trim())$('banner').hidden=false;
+$('meta').textContent=(D.rentang?`Data ${D.rentang[0]} sampai ${D.rentang[1].slice(11)} UTC · `:'Belum ada data streaming · ')+`diperbarui ${D.dibuat} UTC`;
+
+$('tiles').innerHTML=[
+ [fmt(R.peringatan),'dugaan vandalisme',R.peringatan?'alert':''],
+ [fmt(R.tinggi),'di antaranya prioritas tinggi',R.tinggi?'alert':''],
+ [fmt(R.trending),'artikel trending'],
+ [fmt(R.suntingan),`suntingan pada ${fmt(R.artikel)} artikel`],
+ [R.jeda_median==null?'–':fmt(R.jeda_median,1)+' dtk',R.jeda_label],
+].map(t=>`<div class="tile ${t[2]||''}"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+
+// Alerts table with priority filter
+let filt='semua';
+const alerts=()=>{
+ const rows=D.peringatan.filter(a=>filt==='semua'||a.prioritas===filt);
+ $('alsub').textContent=`Editor anonim menghapus lebih dari ${fmt(A.hapus)} byte dalam satu suntingan. Terbaru di atas, ${fmt(rows.length)} dari ${fmt(R.peringatan)} ditampilkan.`;
+ $('altab').tBodies[0].innerHTML=rows.length?rows.map(a=>`<tr><td class="n" style="text-align:left">${esc(a.waktu.slice(5))}</td>
+  <td><span class="badge ${esc(a.prioritas)}">${a.prioritas==='TINGGI'?'⚠ TINGGI':'! BIASA'}</span></td>
+  <td>${esc(nama(a.judul))}</td><td class="n minus">${fmt(-a.selisih)}</td>
+  <td class="n">${a.rata==null?'baru / tidak ada data':fmt(a.rata,1)}</td>
+  <td><a href="${esc(a.diff)}" target="_blank" rel="noopener">lihat diff ↗</a></td></tr>`).join('')
+  :`<tr><td colspan="6" class="empty">Belum ada peringatan${filt==='TINGGI'?' prioritas tinggi':''}.</td></tr>`;
+};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;
+ document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));alerts();});
+alerts();
+
+// Edits per minute: stacked columns (registered, anonymous), alert markers above
+const M=D.menit, fig=$('fig'), tip=$('tip');
+$('mintab').tBodies[0].innerHTML=M.map(m=>`<tr><td>${m[0]}</td><td class="n">${m[1]}</td><td class="n">${m[2]}</td><td class="n">${m[3]||''}</td></tr>`).join('');
+const draw=()=>{
+ fig.querySelector('svg')?.remove();
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ if(!M.length){fig.insertAdjacentHTML('afterbegin',`<svg><text x="0" y="20">Belum ada data streaming.</text></svg>`);return;}
+ const l=34,r=8,t=22,b=26,iw=W-l-r,ih=H-t-b;
+ const mx=Math.max(4,...M.map(m=>m[1]+m[2]));const step=mx>40?10:mx>16?5:mx>8?2:1;const top=Math.ceil(mx/step)*step;
+ const slot=iw/M.length,bw=Math.min(24,Math.max(2,slot*.7)),y=v=>t+ih-v/top*ih;
+ let o='';
+ for(let v=0;v<=top;v+=step){o+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="${v?'var(--rule)':'var(--axis)'}"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;}
+ const every=Math.ceil(56/slot);
+ const col=(x,y0,y1,fill,round)=>{const h=y0-y1;if(h<=0)return'';const rr=round?Math.min(4,h,bw/2):0;
+  return `<path d="M${x},${y0}V${y1+rr}${rr?`Q${x},${y1} ${x+rr},${y1}`:''}H${x+bw-rr}${rr?`Q${x+bw},${y1} ${x+bw},${y1+rr}`:''}V${y0}Z" fill="${fill}"/>`;};
+ M.forEach((m,i)=>{const x=l+i*slot+(slot-bw)/2,reg=m[1],an=m[2],yr=y(reg),ya=y(reg+an);
+  o+=col(x,y(0),yr,'var(--s1)',!an);
+  if(an)o+=col(x,reg?yr-2:y(0),ya,'var(--s2)',true);
+  if(m[3]){const cx=x+bw/2,cy=ya-8;o+=`<path d="M${cx-6},${cy} L${cx+6},${cy} L${cx},${cy-10}Z" fill="var(--crit)"/>`;
+   if(m[3]>1)o+=`<text x="${cx}" y="${cy-13}" text-anchor="middle" style="fill:var(--crit);font-weight:700">${m[3]}</text>`;}
+  if(i%every===0)o+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${m[0]}</text>`;
+  o+=`<rect class="hit" data-i="${i}" x="${l+i*slot}" y="${t}" width="${slot}" height="${ih}" fill="transparent"/>`;});
+ fig.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Suntingan artikel per menit, terdaftar dan anonim">${o}</svg>`);
+ fig.querySelectorAll('.hit').forEach(h=>{h.onmouseenter=h.onmousemove=e=>{const m=M[+h.dataset.i];
+  tip.innerHTML=`<b>${m[0]} UTC</b>${m[4]?`${m[1]+m[2]} suntingan · ${m[1]} terdaftar · ${m[2]} anonim`:'Suntingan belum dihitung'}${m[3]?`<br><span style="color:var(--crit);font-weight:600">⚠ ${m[3]} dugaan vandalisme</span>`:''}${m[4]?'':'<br><i>Jendela belum ditutup: jumlah suntingan muncul 2–3 menit kemudian (watermark)</i>'}`;
+  tip.style.display='block';const fx=fig.getBoundingClientRect();let px=e.clientX-fx.left+12;if(px+tip.offsetWidth>W)px-=tip.offsetWidth+24;
+  tip.style.left=px+'px';tip.style.top=Math.max(0,e.clientY-fx.top-40)+'px';h.setAttribute('fill','rgba(127,127,127,.08)');};
+  h.onmouseleave=()=>{tip.style.display='none';h.setAttribute('fill','transparent');};});
+};
+new ResizeObserver(draw).observe(fig);
+
+// Trending
+$('trsub').textContent=`${A.burst}+ suntingan dalam satu menit, atau kunjungan jam terakhir minimal ${fmt(A.rasio,0)}× rata-rata (dan ≥ ${fmt(A.min_kunjungan)}).`;
+$('trtab').tBodies[0].innerHTML=D.trending.length?D.trending.map(r=>`<tr><td>${esc(nama(r.judul))}</td><td class="n">${fmt(r.suntingan)}</td>
+ <td class="n">${fmt(r.jam_terakhir)}</td><td class="n">${r.rata==null?'–':fmt(r.rata,1)}</td><td>${esc(r.alasan)}${r.rasio>=A.rasio?` (${fmt(r.rasio,1)}×)`:''}</td></tr>`).join('')
+ :'<tr><td colspan="5" class="empty">Belum ada artikel trending.</td></tr>';
+
+// Most edited
+const mxTop=Math.max(1,...D.top.map(x=>x[1]));
+$('top').innerHTML=D.top.length?D.top.map(x=>`<div class="bar"><span title="${esc(nama(x[0]))}">${x[2]?'<b style="color:var(--crit)">⚠</b> ':''}${esc(nama(x[0]))}</span><div><i style="width:${x[1]/mxTop*100}%"></i></div><em>${fmt(x[1])}</em></div>`).join('')
+ :'<p class="empty">Belum ada suntingan.</p>';
+
+// Batch layer
+const B=D.baseline;
+$('bsub').textContent=B.artikel?`Baseline dari Parquet berpartisi tanggal: ${fmt(B.artikel)} artikel, jam terakhir ${B.jam_terakhir} UTC. Artikel yang kunjungannya paling melonjak di jam terakhir (minimal ${fmt(A.min_kunjungan)} kunjungan).`:'Baseline belum dibuat (scripts/pageviews_parquet.py).';
+$('btab').tBodies[0].innerHTML=B.lonjakan.length?B.lonjakan.map(b=>`<tr><td>${esc(nama(b.judul))}</td><td class="n">${fmt(b.jam_terakhir)}</td><td class="n">${fmt(b.rata,1)}</td><td class="n">${fmt(b.rasio,1)}×</td><td class="n">${fmt(b.mobile,0)}%</td></tr>`).join('')
+ :'<tr><td colspan="5" class="empty">Tidak ada data.</td></tr>';
+
+$('rules').innerHTML=`<div><b>Dugaan vandalisme.</b> Editor anonim (akun sementara atau alamat IP) menghapus lebih dari ${fmt(A.hapus)} byte dalam satu suntingan. Diperiksa per suntingan, sekitar 10 detik setelah terjadi.</div>
+<div><b>Prioritas tinggi.</b> Artikelnya dibaca rata-rata ${fmt(A.populer)} kali per jam atau lebih menurut lapisan batch, jadi kerusakannya dilihat banyak pembaca.</div>
+<div><b>Trending.</b> ${A.burst}+ suntingan pada satu artikel dalam satu menit, atau ada suntingan pada artikel yang kunjungan jam terakhirnya ≥ ${fmt(A.rasio,0)}× rata-rata per jam.</div>
+<div><b>Cakupan join.</b> ${fmt(R.cocok)} dari ${fmt(R.baris_menit)} artikel-menit punya data kunjungan. Artikel baru belum ada di dump kunjungan.</div>`;
+$('foot').textContent=`${fmt(R.batch)} micro-batch · median tulis HBase ${R.hbase_median==null?'–':fmt(R.hbase_median,0)+' ms'} · jeda maksimum ${R.jeda_maks==null?'–':fmt(R.jeda_maks,1)+' dtk'} (setelah batch awal yang mengejar antrean).`;
+</script>
+</body>
+</html>
